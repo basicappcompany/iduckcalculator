@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+# Cloudflare injects /cdn-cgi/l/email-protection links; they 404 for crawlers and only add noise to Search Console.
+Disallow: /cdn-cgi/
 
 # AI search and answer engines are welcome: our pages are meant to be quoted and linked.
 User-agent: GPTBot
