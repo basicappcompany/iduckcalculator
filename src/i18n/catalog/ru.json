@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "Остаток ₹{0} через {1} г.",
  "− subtract": "− вычитание",
  "Fraction Calculator: add, subtract and simplify fractions": "Калькулятор дробей: все четыре действия",
- "Lump Sum Investment Calculator: value after years": "Калькулятор разового вложения: рост инвестиции"
+ "Lump Sum Investment Calculator: value after years": "Калькулятор разового вложения: рост инвестиции",
+ "How do I calculate profit on sales?": "Как рассчитать прибыль от продаж?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Вычтите себестоимость из цены продажи. Разделите эту прибыль на себестоимость и умножьте на 100, чтобы получить процент прибыли. Продажа за ₹1,000 того, что стоило ₹800, даёт прибыль ₹200, то есть 25%.",
+ "What is the lump sum investment formula?": "Какова формула разового вложения?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Будущая стоимость = сумма × (1 + ставка ÷ 100) ^ годы. ₹1,00,000 под 12% на 10 лет превращаются примерно в ₹3,10,585.",
+ "What is the GPA calculation formula?": "Какова формула расчёта среднего балла GPA?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = сумма (баллы за оценку × кредиты) ÷ сумма кредитов. Оценка A (4.0) за курс в 3 кредита и оценка B (3.0) за курс в 4 кредита дают (12 + 12) ÷ 7 = 3.43.",
+ "How do I calculate CAGR?": "Как рассчитать CAGR?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (конечная стоимость ÷ начальная стоимость) ^ (1 ÷ годы) − 1. Рост ₹1,00,000 до ₹2,00,000 за 5 лет — это 2 ^ 0.2 − 1 = 14.87% в год."
 }

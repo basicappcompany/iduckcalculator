@@ -107,6 +107,7 @@ export const SAVINGS: CalcDef[] = [
     faqs: [
       { q: 'What is the rule of 72?', a: 'Divide 72 by the yearly return to estimate the years needed to double your money. At 12% it is about 6 years.' },
       { q: 'Does the return compound every year?', a: 'Yes, the calculator compounds once a year.' },
+      { q: 'What is the lump sum investment formula?', a: 'Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.' },
       { q: 'Is a lumpsum riskier than a SIP?', a: 'Putting everything in at once exposes you to the market level on that one day. A SIP averages the entry price over time.' },
       { q: 'Are taxes included?', a: 'No. Tax on gains depends on the asset and holding period, and it reduces the final amount.' },
     ],
@@ -424,6 +425,7 @@ export const SAVINGS: CalcDef[] = [
     ],
     faqs: [
       { q: 'Is CAGR the same as average return?', a: 'No. An average of yearly returns ignores compounding. CAGR is the single steady rate that reproduces the final value.' },
+      { q: 'How do I calculate CAGR?', a: 'CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.' },
       { q: 'Can CAGR be negative?', a: 'Yes, if the end value is lower than the start value.' },
       { q: 'Does CAGR work with SIPs?', a: 'Not directly, because money goes in at different times. Use XIRR for a SIP; this tool is for one start value and one end value.' },
       { q: 'What does CAGR ignore?', a: 'Volatility and the path taken. A fund that swung wildly and one that rose steadily can show the same CAGR.' },

@@ -89,6 +89,7 @@ export const STUDENTS: CalcDef[] = [
     ],
     faqs: [
       { q: 'What is a weighted GPA?', a: 'A GPA where each course counts in proportion to its credits.' },
+      { q: 'What is the GPA calculation formula?', a: 'GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.' },
       { q: 'What GPA do I need?', a: 'It depends on the school or job. Check the requirement you are aiming for.' },
       { q: 'Can I use a 10-point scale?', a: 'Yes. Enter the grade points on your own scale and the maths is the same.' },
       { q: 'How do I calculate a cumulative GPA?', a: 'Add the courses from all semesters as rows (or total up the credits and points) and divide.' },

@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "{1} yıl sonra ₹{0} kalıyor",
  "− subtract": "− çıkarma",
  "Fraction Calculator: add, subtract and simplify fractions": "Kesir Hesap Makinesi: toplama, çıkarma, çarpma, bölme",
- "Lump Sum Investment Calculator: value after years": "Tek Seferlik Yatırım Hesap Makinesi: büyüme"
+ "Lump Sum Investment Calculator: value after years": "Tek Seferlik Yatırım Hesap Makinesi: büyüme",
+ "How do I calculate profit on sales?": "Satışlardan elde edilen kârı nasıl hesaplarım?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Satış fiyatından maliyet fiyatını çıkarın. Bu kârı maliyet fiyatına bölün ve kâr yüzdesi için 100 ile çarpın. ₹800’e mal olanı ₹1,000’e satmak ₹200 kâr verir, bu da 25%’tir.",
+ "What is the lump sum investment formula?": "Tek seferlik yatırım formülü nedir?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Gelecek değer = tutar × (1 + oran ÷ 100) ^ yıl. ₹1,00,000, 12% ile 10 yılda yaklaşık ₹3,10,585 olur.",
+ "What is the GPA calculation formula?": "GPA hesaplama formülü nedir?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = (not puanı × kredi) toplamı ÷ kredi toplamı. 3 kredilik bir derste A (4.0) ve 4 kredilik bir derste B (3.0) (12 + 12) ÷ 7 = 3.43 verir.",
+ "How do I calculate CAGR?": "CAGR nasıl hesaplanır?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (son değer ÷ başlangıç değeri) ^ (1 ÷ yıl) − 1. ₹1,00,000’ın 5 yılda ₹2,00,000’a çıkması yılda 2 ^ 0.2 − 1 = 14.87% eder."
 }
