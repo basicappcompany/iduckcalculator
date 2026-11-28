@@ -147,7 +147,7 @@ const robotsTxt = existsSync('public/robots.txt') ? readFileSync('public/robots.
 if (!/^Sitemap: https:\/\/iduckcalculator\.com\/sitemap-index\.xml$/m.test(robotsTxt)) add('robots.txt', 'does not name the sitemap');
 for (const bot of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'])
   if (!new RegExp(`User-agent: ${bot}\\s+Allow: /`).test(robotsTxt)) add('robots.txt', `no Allow group for ${bot}`);
-if (/Disallow:\s*\S/.test(robotsTxt)) add('robots.txt', 'has a Disallow rule');
+if (/Disallow:\s*(?!\/cdn-cgi\/\s*$)\S/m.test(robotsTxt)) add('robots.txt', 'has a Disallow rule other than /cdn-cgi/');
 
 console.log(`${pages.length} pages checked.`);
 if (problems.length) {
