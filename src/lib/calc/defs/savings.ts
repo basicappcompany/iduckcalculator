@@ -82,8 +82,8 @@ export const SAVINGS: CalcDef[] = [
     summary: 'What a one-time investment grows to over the years.',
     quick: 'Enter the amount, the yearly return and the years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.',
     keywords: 'one time investment mutual fund growth future value',
-    title: 'Lumpsum Calculator: one-time investment growth',
-    description: 'Free lumpsum calculator. See what a single investment grows to at a given yearly return, with a year-by-year table and chart.',
+    title: 'Lump Sum Investment Calculator: value after years',
+    description: 'Free lump sum investment calculator. See what a one-time investment grows to at a yearly return, with a year-by-year table and chart.',
     fields: [
       num('amount', 'Amount invested', 100000, { unit: 'money', min: 0, step: 10000 }),
       num('rate', 'Expected return per year', 12, { unit: 'percent', min: 0, max: 40, step: 0.1 }),
@@ -396,7 +396,7 @@ export const SAVINGS: CalcDef[] = [
     summary: 'The steady yearly growth rate between a start and an end value.',
     quick: 'Enter the starting value, the ending value and the years. Money that doubles in 5 years grew at a CAGR of 14.87%.',
     keywords: 'compound annual growth rate return investment growth annualised',
-    title: 'CAGR Calculator: compound annual growth rate',
+    title: 'CAGR Calculator: compound annual growth rate formula',
     description: 'Free CAGR calculator. Enter the start value, end value and years to find the compound annual growth rate of an investment.',
     fields: [
       num('start', 'Starting value', 10000, { unit: 'money', min: 0, step: 1000 }),

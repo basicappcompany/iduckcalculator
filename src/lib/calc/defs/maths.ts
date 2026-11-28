@@ -164,7 +164,7 @@ export const MATHS: CalcDef[] = [
     summary: 'Profit or loss, as a percentage of cost, from cost and selling price.',
     quick: 'Enter the cost price and the selling price. Buying at ₹800 and selling at ₹1,000 gives a ₹200 profit, which is 25% of the cost.',
     keywords: 'cost price selling price margin markup gain loss business',
-    title: 'Profit and Loss Calculator: profit percent and margin',
+    title: 'Profit Calculator: profit, loss, percent and margin',
     description: 'Free profit and loss calculator. Enter cost price and selling price to see the profit or loss, the profit percentage on cost and the margin on sales.',
     fields: [num('cost', 'Cost price', 800, { unit: 'money', min: 0, step: 50 }), num('sell', 'Selling price', 1000, { unit: 'money', min: 0, step: 50 })],
     compute: (v) => {
@@ -296,8 +296,8 @@ export const MATHS: CalcDef[] = [
     summary: 'Add, subtract, multiply and divide fractions, simplified.',
     quick: 'Enter two fractions and choose an operation. 1/2 + 1/3 = 5/6, which is 0.8333 as a decimal.',
     keywords: 'add subtract multiply divide fractions simplify mixed number numerator denominator',
-    title: 'Fraction Calculator: add, subtract, multiply, divide',
-    description: 'Free fraction calculator. Add, subtract, multiply or divide two fractions and get the simplified answer, the mixed number and the decimal.',
+    title: 'Fraction Calculator: add, subtract and simplify fractions',
+    description: 'Free fraction calculator and solver. Add, subtract, multiply or divide fractions and see the simplified answer, mixed number and decimal at once.',
     fields: [
       num('n1', 'First fraction: numerator', 1, { step: 1 }),
       num('d1', 'First fraction: denominator', 2, { step: 1 }),
