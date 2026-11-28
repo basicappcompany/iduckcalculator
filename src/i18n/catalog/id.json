@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "Sisa ₹{0} setelah {1} tahun",
  "− subtract": "− kurang",
  "Fraction Calculator: add, subtract and simplify fractions": "Kalkulator Pecahan: tambah, kurang, kali, bagi",
- "Lump Sum Investment Calculator: value after years": "Kalkulator Sekaligus: pertumbuhan investasi sekali bayar"
+ "Lump Sum Investment Calculator: value after years": "Kalkulator Sekaligus: pertumbuhan investasi sekali bayar",
+ "How do I calculate profit on sales?": "Bagaimana cara menghitung laba penjualan?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Kurangkan harga pokok dari harga jual. Bagi laba itu dengan harga pokok lalu kalikan 100 untuk mendapatkan persentase laba. Menjual seharga ₹1,000 barang yang berharga pokok ₹800 menghasilkan laba ₹200, yaitu 25%.",
+ "What is the lump sum investment formula?": "Apa rumus investasi sekali bayar (lump sum)?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Nilai masa depan = jumlah × (1 + suku bunga ÷ 100) ^ tahun. ₹1,00,000 dengan 12% selama 10 tahun menjadi sekitar ₹3,10,585.",
+ "What is the GPA calculation formula?": "Apa rumus menghitung IPK (GPA)?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = jumlah dari (poin nilai × SKS) ÷ jumlah SKS. Nilai A (4.0) pada mata kuliah 3 SKS dan nilai B (3.0) pada mata kuliah 4 SKS menghasilkan (12 + 12) ÷ 7 = 3.43.",
+ "How do I calculate CAGR?": "Bagaimana cara menghitung CAGR?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (nilai akhir ÷ nilai awal) ^ (1 ÷ tahun) − 1. ₹1,00,000 yang tumbuh menjadi ₹2,00,000 dalam 5 tahun adalah 2 ^ 0.2 − 1 = 14.87% per tahun."
 }

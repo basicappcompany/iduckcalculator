@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "{1} বছর পর ₹{0} অবশিষ্ট",
  "− subtract": "− বিয়োগ",
  "Fraction Calculator: add, subtract and simplify fractions": "ভগ্নাংশ ক্যালকুলেটর: যোগ, বিয়োগ, গুণ, ভাগ",
- "Lump Sum Investment Calculator: value after years": "লাম্পসাম ক্যালকুলেটর: একবারের বিনিয়োগের বৃদ্ধি"
+ "Lump Sum Investment Calculator: value after years": "লাম্পসাম ক্যালকুলেটর: একবারের বিনিয়োগের বৃদ্ধি",
+ "How do I calculate profit on sales?": "বিক্রয়ে লাভ কীভাবে হিসাব করব?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "বিক্রয়মূল্য থেকে ক্রয়মূল্য বাদ দিন। সেই লাভকে ক্রয়মূল্য দিয়ে ভাগ করে লাভের শতাংশের জন্য 100 দিয়ে গুণ করুন। ₹800 দামের জিনিস ₹1,000 টাকায় বিক্রি করলে ₹200 লাভ হয়, যা 25%।",
+ "What is the lump sum investment formula?": "এককালীন বিনিয়োগের সূত্র কী?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "ভবিষ্যৎ মূল্য = পরিমাণ × (1 + হার ÷ 100) ^ বছর। ₹1,00,000 টাকা 12% হারে 10 বছরে প্রায় ₹3,10,585 হয়।",
+ "What is the GPA calculation formula?": "GPA হিসাবের সূত্র কী?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = (গ্রেড পয়েন্ট × ক্রেডিট)-এর যোগফল ÷ ক্রেডিটের যোগফল। 3 ক্রেডিটের কোর্সে A (4.0) এবং 4 ক্রেডিটের কোর্সে B (3.0) পেলে (12 + 12) ÷ 7 = 3.43 হয়।",
+ "How do I calculate CAGR?": "CAGR কীভাবে হিসাব করব?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (শেষ মূল্য ÷ শুরুর মূল্য) ^ (1 ÷ বছর) − 1। ₹1,00,000 বেড়ে 5 বছরে ₹2,00,000 হলে তা বছরে 2 ^ 0.2 − 1 = 14.87%।"
 }

@@ -191,6 +191,7 @@ export const MATHS: CalcDef[] = [
       { q: 'What is the difference between margin and markup?', a: 'Markup is profit on cost (25% in the example). Margin is profit on the selling price (20% in the example).' },
       { q: 'How do I find the selling price for a target profit?', a: 'Multiply the cost by (1 + profit% ÷ 100). For 25% on ₹800: 800 × 1.25 = ₹1,000.' },
       { q: 'Is loss percentage also on cost?', a: 'Yes, in standard school maths: loss ÷ cost price × 100.' },
+      { q: 'How do I calculate profit on sales?', a: 'Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.' },
       { q: 'Does it include expenses like rent?', a: 'No. Enter your total cost including any expenses to get true profit.' },
     ],
     related: ['percentage-calculator', 'discount-calculator', 'percentage-change-calculator'],

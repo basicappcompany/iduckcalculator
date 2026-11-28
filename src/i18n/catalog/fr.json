@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "₹{0} restants après {1} ans",
  "− subtract": "− soustraire",
  "Fraction Calculator: add, subtract and simplify fractions": "Calculatrice de fractions : calculs et simplification",
- "Lump Sum Investment Calculator: value after years": "Calculateur forfaitaire : croissance d’un placement unique"
+ "Lump Sum Investment Calculator: value after years": "Calculateur forfaitaire : croissance d’un placement unique",
+ "How do I calculate profit on sales?": "Comment calculer le bénéfice sur des ventes ?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Soustrayez le prix de revient du prix de vente. Divisez ce bénéfice par le prix de revient et multipliez par 100 pour obtenir le pourcentage de bénéfice. Vendre ₹1,000 ce qui a coûté ₹800 donne ₹200 de bénéfice, soit 25%.",
+ "What is the lump sum investment formula?": "Quelle est la formule d’un investissement en une seule fois ?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Valeur future = montant × (1 + taux ÷ 100) ^ années. ₹1,00,000 à 12% pendant 10 ans deviennent environ ₹3,10,585.",
+ "What is the GPA calculation formula?": "Quelle est la formule de calcul du GPA ?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = la somme de (points de la note × crédits) ÷ la somme des crédits. Un A (4.0) dans un cours de 3 crédits et un B (3.0) dans un cours de 4 crédits donnent (12 + 12) ÷ 7 = 3.43.",
+ "How do I calculate CAGR?": "Comment calculer le TCAC (CAGR) ?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (valeur finale ÷ valeur initiale) ^ (1 ÷ années) − 1. ₹1,00,000 qui passent à ₹2,00,000 en 5 ans représentent 2 ^ 0.2 − 1 = 14.87% par an."
 }

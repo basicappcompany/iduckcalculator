@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "₹{0} restantes após {1} anos",
  "− subtract": "− subtrair",
  "Fraction Calculator: add, subtract and simplify fractions": "Calculadora de Frações: as quatro operações",
- "Lump Sum Investment Calculator: value after years": "Calculadora de aporte único: crescimento do investimento"
+ "Lump Sum Investment Calculator: value after years": "Calculadora de aporte único: crescimento do investimento",
+ "How do I calculate profit on sales?": "Como calculo o lucro nas vendas?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Subtraia o preço de custo do preço de venda. Divida esse lucro pelo preço de custo e multiplique por 100 para obter o percentual de lucro. Vender por ₹1,000 algo que custou ₹800 dá ₹200 de lucro, ou seja, 25%.",
+ "What is the lump sum investment formula?": "Qual é a fórmula de um investimento único?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Valor futuro = valor × (1 + taxa ÷ 100) ^ anos. ₹1,00,000 a 12% por 10 anos viram cerca de ₹3,10,585.",
+ "What is the GPA calculation formula?": "Qual é a fórmula para calcular o GPA?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = a soma de (pontos da nota × créditos) ÷ a soma dos créditos. Um A (4.0) em uma disciplina de 3 créditos e um B (3.0) em uma de 4 créditos dão (12 + 12) ÷ 7 = 3.43.",
+ "How do I calculate CAGR?": "Como calculo o CAGR?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (valor final ÷ valor inicial) ^ (1 ÷ anos) − 1. ₹1,00,000 que crescem para ₹2,00,000 em 5 anos equivalem a 2 ^ 0.2 − 1 = 14.87% ao ano."
 }

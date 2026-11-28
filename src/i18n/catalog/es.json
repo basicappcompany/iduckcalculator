@@ -4319,5 +4319,13 @@
  "₹{0} left after {1} years": "Quedan ₹{0} después de {1} años",
  "− subtract": "− restar",
  "Fraction Calculator: add, subtract and simplify fractions": "Calculadora de fracciones: suma, resta, multiplica, divide",
- "Lump Sum Investment Calculator: value after years": "Calculadora de pago único: crecimiento de una inversión"
+ "Lump Sum Investment Calculator: value after years": "Calculadora de pago único: crecimiento de una inversión",
+ "How do I calculate profit on sales?": "¿Cómo calculo la ganancia en las ventas?",
+ "Subtract the cost price from the selling price. Divide that profit by the cost price and multiply by 100 for the profit percent. Selling for ₹1,000 what cost ₹800 gives ₹200 profit, which is 25%.": "Resta el precio de coste al precio de venta. Divide esa ganancia entre el precio de coste y multiplica por 100 para obtener el porcentaje de ganancia. Vender por ₹1,000 algo que costó ₹800 da ₹200 de ganancia, es decir, 25%.",
+ "What is the lump sum investment formula?": "¿Cuál es la fórmula de una inversión única?",
+ "Future value = amount × (1 + rate ÷ 100) ^ years. ₹1,00,000 at 12% for 10 years becomes about ₹3,10,585.": "Valor futuro = importe × (1 + tasa ÷ 100) ^ años. ₹1,00,000 al 12% durante 10 años se convierten en unos ₹3,10,585.",
+ "What is the GPA calculation formula?": "¿Cuál es la fórmula para calcular el GPA?",
+ "GPA = the sum of (grade points × credits) ÷ the sum of credits. An A (4.0) in a 3-credit course and a B (3.0) in a 4-credit course give (12 + 12) ÷ 7 = 3.43.": "GPA = la suma de (puntos de nota × créditos) ÷ la suma de créditos. Una A (4.0) en un curso de 3 créditos y una B (3.0) en un curso de 4 créditos dan (12 + 12) ÷ 7 = 3.43.",
+ "How do I calculate CAGR?": "¿Cómo calculo la CAGR?",
+ "CAGR = (end value ÷ start value) ^ (1 ÷ years) − 1. ₹1,00,000 growing to ₹2,00,000 in 5 years is 2 ^ 0.2 − 1 = 14.87% a year.": "CAGR = (valor final ÷ valor inicial) ^ (1 ÷ años) − 1. ₹1,00,000 que crecen hasta ₹2,00,000 en 5 años son 2 ^ 0.2 − 1 = 14.87% al año."
 }
