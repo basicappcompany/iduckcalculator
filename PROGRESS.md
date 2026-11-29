@@ -31,7 +31,7 @@ Last synced 2026-11-29. Live: https://iduckcalculator.com. Detail and owners: `d
 ### Tax & salary (United Kingdom) - rules read from GOV.UK pages on 2026-11-15
 - [x] UK Income Tax (2026 to 2027, England, Wales, Northern Ireland and Scotland)  - [x] UK take-home pay (Income Tax and employee National Insurance)
 ### Tax & salary (Canada) - rules read from CRA pages on 2026-11-15
-- [x] Canada federal income tax (2026)  - [x] Canada take-home pay (federal tax, CPP, EI; provincial tax NOT included)
+- [x] Canada income tax (2026, federal plus a province select)  - [x] Canada take-home pay (federal tax, CPP, EI, plus provincial tax)  - [x] Provincial tax for NB, NL, NS, NT, NU, PE and SK (T4127 2026 tables, read 2026-11-29)  - [ ] Ontario, British Columbia, Alberta, Manitoba, Yukon (2026 rules not found: see CLAUDE.md)  - [ ] Quebec
 ### Tax & salary (Australia) - rules read from ATO pages (pasted by the owner) on 2026-11-22
 - [x] Australia income tax (2026-27, with the low income tax offset and the Medicare levy)  - [x] Australia take-home pay (income tax and Medicare levy; employer super is not taken off)
 ### Tax & salary (Germany) - rules read from gesetze-im-internet.de on 2026-11-23 and the BMF Programmablaufplan 2026 on 2026-11-24
