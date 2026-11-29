@@ -18,6 +18,7 @@ Astro 7.4.13 (static output), Preact 11.2.0 islands, Tailwind 4.3.5, TypeScript 
 
 ## Deploy
 Cloudflare Pages git integration deploys `main` (project `iduckcalculator`, build `pnpm build`, output `dist`). Pages links a project to a repository by its GitHub ID, not its name, so when the repo was recreated on 2026-11-23 the same-named new repo was unknown to the project. On 2026-11-24 the owner reconnected the existing project to the new repo in the dashboard (the Cloudflare GitHub app first needed the new repo under Repository access in GitHub, Settings, Applications). No new project, domain move or DNS change was needed; Cloudflare reported a successful deploy of `main` and the live site answers. If the repo is ever recreated again, expect the same: fix the app access, then reconnect the project. Domain on Cloudflare DNS, registrar GoDaddy. `iduckcalculator.pages.dev` sends `X-Robots-Tag: noindex`; the real domain must not (`public/_headers`, never a bare `/*` noindex rule).
+`functions/_middleware.ts` (a Pages Function) 301-redirects `www.iduckcalculator.com` to the bare domain (checked live 2026-11-29); `public/robots.txt` disallows `/cdn-cgi/` (Search Console reported Cloudflare's email-protection link as a 404) and the SEO audit still rejects every other Disallow rule.
 Contact mail: Cloudflare Email Routing forwards hello@ and feedback@iduckcalculator.com to the company inbox (receive only, catch-all off).
 
 ## Layout
