@@ -40,13 +40,13 @@ export const GUIDES_CA_TAX: readonly Guide[] = [
       {
         h: 'What this leaves out',
         p: [
-          'The calculator covers federal income tax for 2026 with the basic personal amount credit. It does not include provincial or territorial tax, which every province charges on top, the Canada employment amount, CPP and EI credits, or other credits and deductions. The figures come from the Canada Revenue Agency and were read on 15 November 2026. Check the CRA or a tax professional for your own return.',
+          'The calculator covers federal income tax for 2026 with the basic personal amount credit. Choose a province or territory to add its tax: New Brunswick, Newfoundland and Labrador, Nova Scotia, the Northwest Territories, Nunavut, Prince Edward Island and Saskatchewan are included, while Ontario, British Columbia, Alberta, Manitoba, Yukon and Quebec are not yet. The calculator does not include the Canada employment amount, CPP and EI credits, or other credits and deductions. The figures come from the Canada Revenue Agency and were read on 15 November 2026. Check the CRA or a tax professional for your own return.',
         ],
       },
     ],
     faqs: [
       { q: 'Which tax year do these rates apply to?', a: 'Tax year 2026: income earned from 1 January to 31 December 2026, reported on the return you file in 2027.' },
-      { q: 'Does the calculator include provincial tax?', a: 'No. It works out federal income tax only. Every province and territory charges its own income tax on top of it.' },
+      { q: 'Does the calculator include provincial tax?', a: 'For seven provinces and territories, yes: pick one and its tax is added. Ontario, British Columbia, Alberta, Manitoba, Yukon and Quebec are not included yet, so for those it shows federal tax only.' },
       { q: 'What is the basic personal amount?', a: 'A tax credit amount that almost everyone can claim. For 2026 it is $16,452, which is worth 14% of that, or $2,303.28, for most people.' },
       { q: 'What is the difference between the marginal and the effective rate?', a: 'The marginal rate is the rate on your next dollar of taxable income. The effective rate is your total tax divided by your income, so it is lower.' },
       { q: 'Is CPP part of income tax?', a: 'No. The Canada Pension Plan and Employment Insurance are separate payroll contributions. The take-home pay calculator includes them.' },
@@ -90,14 +90,14 @@ export const GUIDES_CA_TAX: readonly Guide[] = [
       {
         h: 'What this leaves out',
         p: [
-          'Provincial and territorial income tax is not included, so your real pay is lower. Quebec residents pay QPP and a lower EI premium instead. RRSP contributions, benefits and other deductions are not included either. The rates come from the CRA pages listed on the calculator, read on 15 November 2026.',
+          'Provincial and territorial income tax is taken off only for the seven provinces and territories you can pick, so for the others your real pay is lower. Quebec residents pay QPP and a lower EI premium instead. RRSP contributions, benefits and other deductions are not included either. The rates come from the CRA pages listed on the calculator, read on 15 November 2026.',
         ],
       },
     ],
     faqs: [
       { q: 'What is CPP2?', a: 'A second CPP contribution of 4% on earnings between $74,600 and $85,000 in 2026, which is at most $416.' },
       { q: 'What is the maximum EI premium for 2026?', a: 'EI is 1.63% of earnings up to $68,900 outside Quebec, so the most you pay is $1,123.07.' },
-      { q: 'Why is my real paycheque lower than the calculator says?', a: 'The calculator only takes off federal income tax, CPP and EI. Provincial income tax, benefits and RRSP contributions also come out of a real paycheque.' },
+      { q: 'Why is my real paycheque lower than the calculator says?', a: 'Unless you pick one of the seven provinces or territories it covers, the calculator only takes off federal income tax, CPP and EI. Provincial income tax, benefits and RRSP contributions also come out of a real paycheque.' },
       { q: 'Why is part of my CPP deducted from income?', a: 'Only the base 4.95% of CPP earns a credit. The extra 1% and CPP2 are deducted from your taxable income, which lowers your federal tax.' },
       { q: 'How is the monthly figure worked out?', a: 'The yearly take-home pay divided by 12. Your actual paycheque depends on how often you are paid.' },
     ],

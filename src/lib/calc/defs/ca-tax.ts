@@ -1,26 +1,32 @@
-import { fail, n, num, type CalcDef, type Result } from '../types';
+import { fail, n, num, s, sel, type CalcDef, type Result } from '../types';
 import type { RulesInfo } from '../types';
 import { slabTax } from './tax';
 
 /**
  * Canada, federal income tax and payroll contributions for an employee, tax year 2026. Every figure below was read from the official CRA
- * pages listed in `CA_SOURCES` on `CA_RULES_READ_ON`; nothing is typed from memory. Provincial and territorial income tax is NOT included
- * (it is a separate tax with its own rules in every province), and Quebec residents pay QPP and a lower EI premium, which this does not model.
+ * pages listed in `CA_SOURCES` on `CA_RULES_READ_ON`; nothing is typed from memory. Provincial income tax is included for seven
+ * jurisdictions only (Saskatchewan, New Brunswick, Newfoundland and Labrador, Nova Scotia, Prince Edward Island, the Northwest Territories
+ * and Nunavut): their 2026 brackets, rates and basic amounts were read from T4127 Tables 8.22 and 8.23 on `CA_PROVINCES_READ_ON`. Ontario, British
+ * Columbia, Alberta, Manitoba and Yukon have extra rules (surtax, health premium, reductions, a basic amount that phases out) whose 2026 text
+ * was not found, and Quebec has its own return, QPP and a lower EI premium; none of these is modelled and the pages say so.
  * When the CRA publishes the next year's amounts (CPP, EI and the indexation page, usually in the fall), re-read them, change the numbers,
  * bump the date, and update tests/unit/ca-tax.test.ts and the guides.
  */
 export const CA_TAX_YEAR = 'Tax year 2026 (income earned 1 January to 31 December 2026)';
 export const CA_RULES_READ_ON = '2026-11-15';
+/** The provincial figures were read later, on 2026-11-29, from the 2026 tables inside the 124th edition of T4127 (the page that was online). */
+export const CA_PROVINCES_READ_ON = '2026-11-29';
 
 const RATES = { name: 'CRA: Current year tax rates and income brackets (2026)', url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html' };
 const INDEXATION = { name: 'CRA: Indexation adjustment for personal income tax and benefit amounts', url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html' };
 const T4127 = { name: 'CRA: T4127 Payroll Deductions Formulas, 122nd edition (effective 1 January 2026)', url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html' };
+const T4127_PROV = { name: 'CRA: T4127 Payroll Deductions Formulas, Tables 8.22 and 8.23 (provincial and territorial rates, thresholds and basic amounts for 2026)', url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html' };
 const CPP_PAGE = { name: 'CRA: CPP contribution rates, maximums and exemptions', url: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html' };
 const CPP2_PAGE = { name: 'CRA: Second additional CPP contribution rates and maximums', url: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html' };
 const EI_PAGE = { name: 'CRA: EI premium rates and maximums', url: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html' };
 
-export const CA_INCOME_TAX_RULES: RulesInfo = { year: CA_TAX_YEAR, asOf: CA_RULES_READ_ON, sources: [RATES, INDEXATION, T4127] };
-export const CA_TAKE_HOME_RULES: RulesInfo = { year: CA_TAX_YEAR, asOf: CA_RULES_READ_ON, sources: [RATES, INDEXATION, T4127, CPP_PAGE, CPP2_PAGE, EI_PAGE] };
+export const CA_INCOME_TAX_RULES: RulesInfo = { year: CA_TAX_YEAR, asOf: CA_PROVINCES_READ_ON, sources: [RATES, INDEXATION, T4127, T4127_PROV] };
+export const CA_TAKE_HOME_RULES: RulesInfo = { year: CA_TAX_YEAR, asOf: CA_PROVINCES_READ_ON, sources: [RATES, INDEXATION, T4127, T4127_PROV, CPP_PAGE, CPP2_PAGE, EI_PAGE] };
 
 /** Federal bands as [upper limit of the band, rate] (CRA, 2026). */
 type Bands = readonly (readonly [number, number])[];
@@ -52,6 +58,59 @@ export const CPP2_RATE = 0.04;
 /** EI, 2026, outside Quebec: 1.63% of earnings up to $68,900. */
 export const EI_MAX_INSURABLE = 68_900;
 export const EI_RATE = 0.0163;
+
+/**
+ * Provincial and territorial income tax, 2026. Brackets as [upper limit of the band, rate] and the basic amount, from T4127 Tables 8.22 and
+ * 8.23 (the rates are Table 8.1's, the same in 2026 and 2027). Only the jurisdictions with no extra 2026 rule in T4127 are here: no surtax,
+ * no health premium, no income-tested reduction, and a flat basic amount. Credits are worth the lowest provincial rate (T4127: "the lowest
+ * tax rate of the province or territory is used to calculate this credit").
+ */
+export type CaProvince = 'sk' | 'nb' | 'nl' | 'ns' | 'pe' | 'nt' | 'nu';
+export const CA_PROVINCE_LIST = ['nb', 'nl', 'ns', 'nt', 'nu', 'pe', 'sk'] as const satisfies readonly CaProvince[];
+export const CA_PROVINCE_LABEL: Record<CaProvince, string> = {
+  nb: 'New Brunswick',
+  nl: 'Newfoundland and Labrador',
+  ns: 'Nova Scotia',
+  nt: 'Northwest Territories',
+  nu: 'Nunavut',
+  pe: 'Prince Edward Island',
+  sk: 'Saskatchewan',
+};
+export const CA_PROVINCES: Record<CaProvince, { bands: Bands; basicAmount: number }> = {
+  sk: { bands: [[54_532, 0.105], [155_805, 0.125], [Infinity, 0.145]], basicAmount: 20_381 },
+  nb: { bands: [[52_333, 0.094], [104_666, 0.14], [193_861, 0.16], [Infinity, 0.195]], basicAmount: 13_664 },
+  nl: { bands: [[44_678, 0.087], [89_354, 0.145], [159_528, 0.158], [223_340, 0.178], [285_319, 0.198], [570_638, 0.208], [1_141_275, 0.213], [Infinity, 0.218]], basicAmount: 13_094 },
+  ns: { bands: [[30_995, 0.0879], [61_991, 0.1495], [97_417, 0.1667], [157_124, 0.175], [Infinity, 0.21]], basicAmount: 11_932 },
+  pe: { bands: [[33_928, 0.095], [65_820, 0.1347], [106_890, 0.166], [142_520, 0.1762], [200_000, 0.19], [Infinity, 0.2]], basicAmount: 15_000 },
+  nt: { bands: [[53_003, 0.059], [106_009, 0.086], [172_346, 0.122], [Infinity, 0.1405]], basicAmount: 18_198 },
+  nu: { bands: [[55_801, 0.04], [111_602, 0.07], [181_439, 0.09], [Infinity, 0.115]], basicAmount: 19_659 },
+};
+
+export const asProvince = (x: string): CaProvince | null => ((CA_PROVINCE_LIST as readonly string[]).includes(x) ? (x as CaProvince) : null);
+
+export interface CaProvincialTax {
+  province: CaProvince;
+  gross: number;
+  /** Credits at the lowest provincial rate: the basic amount, plus (for take-home pay) base CPP and EI. */
+  credits: number;
+  tax: number;
+  marginal: number;
+}
+
+/** Provincial tax on taxable income, less the credit amounts given (each worth the province's lowest rate). Never below 0. */
+export function caProvincialTax(province: CaProvince, taxable: number, extraCreditAmounts = 0): CaProvincialTax {
+  const { bands, basicAmount } = CA_PROVINCES[province];
+  const lowest = bands[0]?.[1] ?? 0;
+  let marginal = lowest;
+  let lower = 0;
+  for (const [upper, rate] of bands) {
+    if (taxable > lower) marginal = rate;
+    lower = upper;
+  }
+  const gross = slabTax(taxable, bands);
+  const credits = (basicAmount + extraCreditAmounts) * lowest;
+  return { province, gross, credits, tax: Math.max(0, gross - credits), marginal };
+}
 
 export interface CaBand {
   rate: number;
@@ -127,36 +186,57 @@ export function caEmployeeTax(salary: number): CaEmployeeTax {
 /** A deduction shown as a negative amount, without a negative zero. */
 const minus = (x: number): number => (x === 0 ? 0 : -x);
 
+const PROVINCE_FIELD = sel(
+  'province',
+  'Province or territory',
+  'none',
+  [['none', 'None (federal tax only)'], ...CA_PROVINCE_LIST.map((k) => [k, CA_PROVINCE_LABEL[k]] as const)],
+  'Seven provinces and territories are included. Ontario, British Columbia, Alberta, Manitoba, Yukon and Quebec are not included yet.',
+);
+
 export const CA_TAX: CalcDef[] = [
   {
     slug: 'ca-income-tax-calculator',
     country: 'ca',
     currency: 'CAD',
-    name: 'Canada federal income tax calculator 2026',
+    name: 'Canada income tax calculator 2026 (federal and provincial)',
     group: 'tax',
     emoji: '🍁',
-    summary: 'Federal income tax for 2026 on your taxable income, with the basic personal amount and a band-by-band breakdown. Provincial tax is not included.',
+    summary: 'Federal income tax for 2026 on your taxable income, with the basic personal amount and a band-by-band breakdown. Add provincial tax for seven provinces and territories.',
     quick: 'Enter your taxable income. Someone with $60,000 of taxable income owes $6,193 of federal income tax for 2026, an effective rate of 10.32%, before provincial tax.',
     keywords: 'canada federal income tax calculator 2026 cra tax brackets basic personal amount effective rate marginal federal tax',
-    title: 'Canada Federal Income Tax Calculator 2026',
-    description: 'Free Canada federal income tax calculator for 2026: federal tax, effective rate and each bracket, from CRA figures. Provincial tax is not included.',
+    title: 'Canada Income Tax Calculator 2026 (with provinces)',
+    description: 'Free Canada income tax calculator for 2026: federal tax, effective rate and brackets, plus provincial tax for 7 provinces and territories, from the CRA.',
     fields: [
-      num('income', 'Taxable income per year', 60000, { unit: 'money', min: 0, step: 1000, hint: 'Your taxable income for the year (line 26000 of your return): income after deductions such as RRSP contributions. Provincial tax is not included.' }),
+      PROVINCE_FIELD,
+      num('income', 'Taxable income per year', 60000, { unit: 'money', min: 0, step: 1000, hint: 'Your taxable income for the year (line 26000 of your return): income after deductions such as RRSP contributions.' }),
     ],
     compute: (v) => {
       const income = n(v, 'income');
       if (income < 0) return fail('Enter an amount of 0 or more.');
       const bpa = canadaBasicPersonalAmount(income);
       const r = caFederalTax(income, bpa);
+      const prov = asProvince(s(v, 'province'));
+      const p = prov ? caProvincialTax(prov, income) : null;
       const result: Result = {
-        metrics: [
+        metrics: p
+          ? [
+              { label: 'Federal and provincial income tax', value: r.tax + p.tax, kind: 'money', big: true },
+              { label: 'Federal income tax', value: r.tax, kind: 'money' },
+              { label: 'Provincial or territorial income tax', value: p.tax, kind: 'money' },
+              { label: 'Effective rate, federal and provincial', value: income > 0 ? ((r.tax + p.tax) / income) * 100 : 0, kind: 'percent', decimals: 2 },
+              { label: 'Combined rate on your next dollar', value: (r.marginal + p.marginal) * 100, kind: 'percent', decimals: 2 },
+            ]
+          : [
           { label: 'Federal income tax', value: r.tax, kind: 'money', big: true },
           { label: 'Tax before the basic personal amount credit', value: r.gross, kind: 'money' },
           { label: 'Effective federal tax rate', value: income > 0 ? (r.tax / income) * 100 : 0, kind: 'percent', decimals: 2 },
           { label: 'Federal rate on your next dollar', value: r.marginal * 100, kind: 'percent', decimals: 1 },
           { label: 'Basic personal amount', value: bpa, kind: 'money', decimals: 0 },
         ],
-        note: 'Federal tax for 2026 only, with the basic personal amount credit. Provincial and territorial tax, the Canada employment amount, CPP and EI credits and other credits are not included, so your total tax is higher.',
+        note: p
+          ? 'Federal and provincial tax for 2026, each with only its basic personal amount credit. Surtaxes, health premiums, other credits, the Canada employment amount and CPP and EI credits are not included. The brackets shown are the federal ones.'
+          : 'Federal tax for 2026 only, with the basic personal amount credit. Choose a province or territory to add its tax. Other credits, the Canada employment amount and CPP and EI credits are not included.',
       };
       if (r.bands.length > 0) {
         result.table = {
@@ -195,15 +275,16 @@ export const CA_TAX: CalcDef[] = [
     slug: 'ca-take-home-pay-calculator',
     country: 'ca',
     currency: 'CAD',
-    name: 'Canada take-home pay calculator 2026 (federal)',
+    name: 'Canada take-home pay calculator 2026 (with provinces)',
     group: 'tax',
     emoji: '💵',
-    summary: 'Pay after federal income tax, CPP and EI for 2026, per year and per month. Provincial tax is not included.',
+    summary: 'Pay after federal income tax, CPP and EI for 2026, per year and per month. Add provincial tax for seven provinces and territories.',
     quick: 'Enter your yearly salary. On $60,000 you pay $5,338 of federal income tax, $3,362 of CPP and $978 of EI, leaving $50,322 a year before provincial tax.',
     keywords: 'canada take home pay calculator 2026 salary after tax federal income tax cpp ei net pay monthly paycheque',
-    title: 'Canada Take-Home Pay Calculator 2026 (federal)',
-    description: 'Free Canada take-home pay calculator for 2026: salary after federal tax, CPP and EI, per year and month, from CRA sources. Provincial tax excluded.',
+    title: 'Canada Take-Home Pay Calculator 2026 (provinces)',
+    description: 'Free Canada take-home pay calculator for 2026: salary after federal tax, CPP and EI, plus provincial tax for 7 provinces, per year and month, from CRA.',
     fields: [
+      PROVINCE_FIELD,
       num('salary', 'Salary per year', 60000, { unit: 'money', min: 0, step: 1000, hint: 'Gross pay for the year before any tax or deduction. For an employee outside Quebec.' }),
     ],
     compute: (v) => {
@@ -211,12 +292,16 @@ export const CA_TAX: CalcDef[] = [
       if (salary < 0) return fail('Enter an amount of 0 or more.');
       const e = caEmployeeTax(salary);
       const p = e.payroll;
-      const takeHome = salary - e.tax - p.total;
+      const prov = asProvince(s(v, 'province'));
+      const pr = prov ? caProvincialTax(prov, e.taxable, p.cppBase + p.ei) : null;
+      const provTax = pr ? pr.tax : 0;
+      const takeHome = salary - e.tax - provTax - p.total;
       const result: Result = {
         metrics: [
           { label: 'Take-home pay per year', value: takeHome, kind: 'money', decimals: 0, big: true },
           { label: 'Take-home pay per month', value: takeHome / 12, kind: 'money', decimals: 0 },
           { label: 'Federal income tax', value: e.tax, kind: 'money', decimals: 0 },
+          ...(pr ? [{ label: 'Provincial or territorial income tax', value: provTax, kind: 'money' as const, decimals: 0 }] : []),
           { label: 'CPP and EI', value: p.total, kind: 'money', decimals: 0 },
           { label: 'Share of your pay you keep', value: salary > 0 ? (takeHome / salary) * 100 : 0, kind: 'percent', decimals: 2 },
         ],
@@ -227,13 +312,16 @@ export const CA_TAX: CalcDef[] = [
           rows: [
             ['Gross pay', salary, salary / 12],
             ['Federal income tax', minus(e.tax), minus(e.tax / 12)],
+            ...(pr ? [['Provincial or territorial income tax', minus(provTax), minus(provTax / 12)] as [string, number, number]] : []),
             ['CPP (5.95%)', minus(p.cpp), minus(p.cpp / 12)],
             ['CPP2 (4%)', minus(p.cpp2), minus(p.cpp2 / 12)],
             ['EI (1.63%)', minus(p.ei), minus(p.ei / 12)],
-            ['Take-home pay before provincial tax', takeHome, takeHome / 12],
+            [pr ? 'Take-home pay' : 'Take-home pay before provincial tax', takeHome, takeHome / 12],
           ],
         },
-        note: 'Federal tax only: provincial and territorial income tax is not taken off, so your real pay is lower. For an employee outside Quebec who claims only the basic personal amount and the Canada employment amount. RRSP contributions, benefits and other deductions are not included.',
+        note: pr
+          ? 'For an employee outside Quebec who claims only the basic amounts and the CPP and EI credits. RRSP contributions, benefits, provincial surtaxes and premiums and other deductions are not included.'
+          : 'Federal tax only: choose a province or territory to take its income tax off too, otherwise your real pay is lower. For an employee outside Quebec who claims only the basic personal amount and the Canada employment amount. RRSP contributions, benefits and other deductions are not included.',
       };
       return result;
     },
