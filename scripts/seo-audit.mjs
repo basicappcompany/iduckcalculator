@@ -1,6 +1,7 @@
 // Checks the built site (run `pnpm build` first): `node scripts/seo-audit.mjs`. Prints a report and exits 1 if a rule is broken.
 // Rules: one <h1> per page; a unique <title> under 60 characters and a unique description under 155 (unique within one language); a robots meta tag with
-// index,follow and the large-preview directives on every public page; a canonical URL that matches the page; the sitemap lists exactly
+// index,follow and the large-preview directives on every public page (or noindex,follow on every page of a language that is not indexed yet,
+// see Language.indexed); a canonical URL that matches the page; hreflang links only between indexable pages; the sitemap lists exactly
 // the indexable pages, each with a lastmod date.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -8,6 +9,17 @@ import { join, relative, sep } from 'node:path';
 const DIST = 'dist';
 const SITE = 'https://iduckcalculator.com';
 const ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1';
+const HELD_BACK = 'noindex,follow'; // every page of a language that is not indexed yet
+// The indexed languages, read from the source so the audit and the site cannot disagree.
+const INDEXED = new Set(
+  [...readFileSync('src/lib/i18n/languages.ts', 'utf8').matchAll(/code: '([a-z-]+)'[^}]*indexed: (true|false)/g)].filter((m) => m[2] === 'true').map((m) => m[1]),
+);
+const LANG_CODES = new Set([...readFileSync('src/lib/i18n/languages.ts', 'utf8').matchAll(/code: '([a-z-]+)'/g)].map((m) => m[1]));
+// The language of a built page from its path: /de/about/ is German, a path without a language prefix is English (US).
+const langOfPath = (rel) => {
+  const m = /^\/([a-z]{2}(?:-[a-z]{2})?)\//.exec(rel);
+  return m && LANG_CODES.has(m[1]) ? m[1] : 'en';
+};
 const NOINDEX_PAGES = new Set(['/404.html']); // pages that must be noindex whatever else is true
 
 const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -51,8 +63,11 @@ for (const p of pages) {
     byTitle.set(`${p.lang}|${p.title}`, [...(byTitle.get(`${p.lang}|${p.title}`) ?? []), p.rel]);
     byDescription.set(`${p.lang}|${p.description}`, [...(byDescription.get(`${p.lang}|${p.description}`) ?? []), p.rel]);
   }
-  p.noindex = p.robots === 'noindex';
+  p.noindex = p.robots === 'noindex' || p.robots === HELD_BACK;
   if (NOINDEX_PAGES.has(p.rel) && !p.noindex) add(p.rel, 'must be noindex');
+  // A page of a language that is not indexed yet must say noindex,follow (pages that are noindex anyway, such as the 404 page, may say noindex).
+  if (!INDEXED.has(langOfPath(p.rel)) && p.robots !== HELD_BACK && p.robots !== 'noindex') add(p.rel, `language is not indexed, robots meta is "${p.robots}", expected "${HELD_BACK}"`);
+  if (INDEXED.has(langOfPath(p.rel)) && p.robots === HELD_BACK) add(p.rel, 'is noindex,follow but its language is indexed');
   if (!p.noindex) {
     if (p.robots !== ROBOTS) add(p.rel, `robots meta is "${p.robots}", expected "${ROBOTS}"`);
     if (p.canonical !== `${SITE}${p.rel}`) add(p.rel, `canonical is "${p.canonical}"`);
@@ -74,13 +89,16 @@ for (const p of pages) {
     seen.add(a.hreflang);
     const target = byUrl.get(a.href);
     if (!target) add(p.rel, `hreflang ${a.hreflang} points at ${a.href}, which was not built`);
+    else if (target.noindex) add(p.rel, `hreflang ${a.hreflang} points at ${a.href}, which is noindex`);
     else if (a.hreflang !== 'x-default' && target.lang !== a.hreflang) add(p.rel, `hreflang ${a.hreflang} points at a page in language "${target.lang}"`);
     else if (!target.alternates.some((b) => b.href === self)) add(p.rel, `${a.href} does not link back`);
   }
 }
-// The English home page must offer every language, and a translated page must declare its own language.
+// The English home page must offer every indexed language (when there is more than one), and a translated page must declare its own language.
 const home = pages.find((p) => p.rel === '/');
-if (home && home.alternates.length < 3) add('/', 'the home page lists fewer than 3 language versions');
+if (home && INDEXED.size > 1 && home.alternates.length !== INDEXED.size + 1) add('/', `the home page lists ${home.alternates.length} hreflang links, expected ${INDEXED.size + 1}`);
+if (home && INDEXED.size <= 1 && home.alternates.length > 0) add('/', 'the home page lists hreflang links but only one language is indexed');
+if (!INDEXED.has('en')) add('languages.ts', 'English (US) must be indexed');
 for (const p of pages) {
   const m = /^\/([a-z]{2}(?:-[a-z]{2})?)\//.exec(p.rel);
   if (m && p.rel !== '/404.html' && p.lang.toLowerCase() !== m[1]) add(p.rel, `html lang is "${p.lang}", expected "${m[1]}"`);

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { CALCULATORS, calcPath, liveGroups } from '../../src/lib/calc';
 import { GUIDES, guidePath } from '../../src/lib/guides';
+import { LANGUAGES } from '../../src/lib/i18n/languages';
 
 const STATIC = ['/', '/calculators/', '/guides/', '/tax/', '/tax/in/', '/tax/us/', '/tax/uk/', '/tax/ca/', '/tax/au/', '/tax/de/', '/chat/', '/roadmap/', '/request/', '/feedback/', '/support/', '/settings/', '/about/', '/privacy/', '/terms/'];
 const CALC_PATHS = CALCULATORS.map((c) => calcPath(c.slug));
@@ -314,7 +315,11 @@ for (const [path, lang, word] of LANG_PAGES) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toContainText(word);
-    expect(await page.locator('link[rel="alternate"][hreflang]').count(), 'hreflang links').toBe(12);
+    // hreflang links join indexed languages only (Language.indexed); a language held back from search says noindex,follow and lists none.
+    const indexed = LANGUAGES.filter((l) => l.indexed);
+    const own = LANGUAGES.find((l) => l.hreflang === lang)!;
+    expect(await page.locator('link[rel="alternate"][hreflang]').count(), 'hreflang links').toBe(own.indexed && indexed.length > 1 ? indexed.length + 1 : 0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', own.indexed ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow');
     expect(await page.locator('[data-lang-menu] [data-lang]').count(), 'menu links').toBe(11);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://iduckcalculator.com${path}`);
     const machine = page.locator('[data-machine-note]');
