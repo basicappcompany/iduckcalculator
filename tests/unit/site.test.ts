@@ -141,6 +141,12 @@ describe('languages', () => {
   it('only languages nobody has read yet carry the machine-translation notice, and every one of them has it', () => {
     for (const l of LANGUAGES) expect(l.reviewed, l.code).toBe(l.code === 'en' || l.code === 'en-gb');
   });
+  it('search engines index English (US) and only languages a native speaker has read', () => {
+    expect(LANGUAGES.find((l) => l.code === 'en')!.indexed).toBe(true);
+    for (const l of LANGUAGES) if (l.indexed) expect(l.reviewed, `${l.code} is indexed but not reviewed`).toBe(true);
+    // en-GB repeats the US text with British spelling, so Google sees its pages as duplicates of the US ones.
+    expect(LANGUAGES.find((l) => l.code === 'en-gb')!.indexed).toBe(false);
+  });
   it('builds localized paths and splits them again', () => {
     expect(localePath('en', '/')).toBe('/');
     expect(localePath('en', '/about/')).toBe('/about/');

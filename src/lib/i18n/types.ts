@@ -15,6 +15,13 @@ export interface Language {
   flag: string;
   /** False until a native speaker has read the language. Unreviewed pages say so at the top. */
   reviewed: boolean;
+  /**
+   * True when search engines may index the language's pages. False pages carry `noindex,follow`, stay out of the sitemap and out of the
+   * hreflang links, but still work for visitors. Since 5 Dec 2026 only English (US) is indexed: Google stopped showing the site after the
+   * November 2026 core update, and about 1,100 machine-translated pages no native speaker had read were the likely reason. Turn a language
+   * on only after a native speaker has read it (`reviewed: true`); en-GB stays off because it repeats the US text with British spelling.
+   */
+  indexed: boolean;
 }
 
 /** Words and sentences used around the site: the menu, the footer and the headings on calculator pages. */

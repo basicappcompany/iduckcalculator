@@ -41,8 +41,11 @@ const communityName: Record<string, string> = {
   'how-we-check': t.howWeCheck,
   about: t.about,
 };
-// The same page in every language it exists in, for search engines. Pages in one language only, and pages that stay out of search results, carry none.
-const alternates = noindex || langsFor(key).length < 2 ? [] : langsFor(key).map((code) => ({ hreflang: languageOf(code).hreflang, href: new URL(localePath(code, key), Astro.site).href }));
+// A language that is not indexed yet (`Language.indexed`) keeps its pages for visitors but out of search results: noindex,follow.
+const heldBack = !noindex && !language.indexed;
+// The same page in every indexed language it exists in, for search engines. Pages in one such language only, and pages that stay out of search results, carry none.
+const altLangs = langsFor(key).filter((code) => languageOf(code).indexed);
+const alternates = noindex || heldBack || altLangs.length < 2 ? [] : altLangs.map((code) => ({ hreflang: languageOf(code).hreflang, href: new URL(localePath(code, key), Astro.site).href }));
 const alsoTry = fill(t.alsoTry, {
   pdf: '<a class="link" href="https://iduckpdf.com/" rel="noopener">iDuckPDF</a>',
   img: '<a class="link" href="https://iduckimg.com/" rel="noopener">iDuckIMG</a>',
@@ -67,6 +70,11 @@ const fullTitle = bareTitle.length + BRAND_SUFFIX.length <= 59 ? `${bareTitle}${
     {
       noindex ? (
         <meta name="robots" content="noindex" />
+      ) : heldBack ? (
+        <>
+          <meta name="robots" content="noindex,follow" />
+          <link rel="canonical" href={canonical} />
+        </>
       ) : (
         <>
           <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
