@@ -14,12 +14,15 @@ import { DATES } from './defs/dates';
 import { HEALTH } from './defs/health';
 import { STUDENTS } from './defs/students';
 import { ELECTRIC } from './extra/electric';
+import { LIGHT_WIRE } from './extra/light-wire';
+import { MATHS_EXTRA } from './extra/maths';
+import { MONEY_GRADES } from './extra/money-grades';
 
 export { CALC_GROUPS };
 export type { CalcDef, GroupId };
 
 /** Every live calculator, in sidebar order. The home page, sidebar, search, sitemap and related links all read this list. */
-export const CALCULATORS: readonly CalcDef[] = [...LOANS, ...SAVINGS, ...SCHEMES, ...TAX, ...US_TAX, ...UK_TAX, ...CA_TAX, ...AU_TAX, ...DE_TAX, ...DE_PAYROLL, ...MATHS, ...DATES, ...HEALTH, ...STUDENTS, ...ELECTRIC];
+export const CALCULATORS: readonly CalcDef[] = [...LOANS, ...SAVINGS, ...SCHEMES, ...TAX, ...US_TAX, ...UK_TAX, ...CA_TAX, ...AU_TAX, ...DE_TAX, ...DE_PAYROLL, ...MATHS, ...DATES, ...HEALTH, ...STUDENTS, ...ELECTRIC, ...LIGHT_WIRE, ...MATHS_EXTRA, ...MONEY_GRADES];
 
 /** The home page's "Popular right now", in this order. Slugs that are not live yet are skipped. */
 const POPULAR = ['emi-calculator', 'sip-calculator', 'income-tax-calculator', 'gst-calculator', 'percentage-calculator', 'age-calculator', 'bmi-calculator', 'cgpa-to-percentage-calculator'];

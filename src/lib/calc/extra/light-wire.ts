@@ -1,0 +1,453 @@
+import { n, s, type CalcDef } from '../types';
+import { build, num, sel, type Spec } from './make';
+
+/**
+ * Lighting and wire calculators. Lighting uses the SI definitions (lux = lumens per square metre, candela = lumens per steradian, the solid
+ * angle of a cone of full angle θ is 2π(1 − cos(θ/2))). Wire diameters follow the AWG formula d = 0.127 mm × 92^((36 − n) ÷ 39) and the
+ * standard SWG table (diameters in inches, converted to millimetres).
+ */
+const spec = (x: Spec): CalcDef => build(x);
+const FC = 10.7639104; // lux per footcandle (1 lm per square foot, 1 ft = 0.3048 m)
+const positive = (v: Record<string, string | number>, ...ids: string[]) => (ids.some((id) => !(n(v, id) > 0)) ? 'Enter values above zero.' : null);
+const eff = (d = 80) => num('eff', 'Luminous efficacy (lm/W)', d, { min: 0, step: 5, hint: 'Typical: incandescent about 15, halogen about 20, fluorescent about 70, LED 80 to 120.' });
+const area = (d = 10) => num('a', 'Area (m²)', d, { min: 0, step: 1 });
+const angle = (d = 120) => num('ang', 'Beam angle (degrees)', d, { min: 1, max: 360, step: 5, hint: 'The full angle of the light cone. 360 spreads light in all directions.' });
+const solid = (deg: number) => 2 * Math.PI * (1 - Math.cos((deg * Math.PI) / 360));
+const badAngle = (v: Record<string, string | number>) => (n(v, 'ang') <= 0 || n(v, 'ang') > 360 ? 'The beam angle must be between 1 and 360 degrees.' : null);
+
+const AWG_D = (g: number) => 0.127 * 92 ** ((36 - g) / 39);
+/** SWG diameters in inches for gauges 1 to 40. */
+const SWG_IN = [0.3, 0.276, 0.252, 0.232, 0.212, 0.192, 0.176, 0.16, 0.144, 0.128, 0.116, 0.104, 0.092, 0.08, 0.072, 0.064, 0.056, 0.048, 0.04, 0.036, 0.032, 0.028, 0.024, 0.022, 0.02, 0.018, 0.0164, 0.0148, 0.0136, 0.0124, 0.0116, 0.0108, 0.01, 0.0092, 0.0084, 0.0076, 0.0068, 0.006, 0.0052, 0.0048];
+const RHO: Record<string, number> = { cu: 1.724e-8, al: 2.82e-8 }; // ohm metres at 20 °C
+
+export const LIGHT_WIRE: CalcDef[] = [
+  // ---------------------------------------------------------------- lumens, watts, lux
+  spec({
+    slug: 'lumens-to-watts-calculator',
+    name: 'Lumens to watts calculator',
+    group: 'electric',
+    emoji: '💡',
+    summary: 'Find how many watts a light needs for a given brightness in lumens.',
+    topic: 'lumens to watts',
+    what: 'The watts a light uses equal its brightness in lumens divided by its luminous efficacy, the lumens it gives per watt.',
+    keywords: 'lumen to watt led bulb brightness efficacy lamp equivalent',
+    fields: [num('lm', 'Brightness (lumens)', 800, { min: 0, step: 50 }), eff()],
+    solve: (v) => positive(v, 'lm', 'eff') ?? [{ label: 'Power (W)', value: n(v, 'lm') / n(v, 'eff') }],
+    formula: ['P (W) = Φ (lm) ÷ efficacy (lm/W)'],
+    examples: [{ lm: 800, eff: 15 }, { lm: 800, eff: 100 }, { lm: 1600, eff: 80 }],
+    faqs: [
+      { q: 'How many watts is 800 lumens?', a: 'It depends on the lamp. About 53 W for an incandescent bulb at 15 lm/W, but only 8 W for an LED at 100 lm/W.' },
+      { q: 'Why is there no single lumens to watts conversion?', a: 'Lumens measure light output and watts measure power use. How much light a watt makes depends on the technology.' },
+    ],
+    related: ['watts-to-lumens-calculator', 'lumens-to-lux-calculator', 'lux-to-watts-calculator'],
+    ref: { question: 'How many watts does 800 lumens need for each lamp type?', note: 'Efficacy in lumens per watt; higher is more efficient.', field: 'eff', values: [15, 20, 60, 80, 100, 120], show: [0] },
+    checks: [{ first: 10 }, { values: { eff: 15 }, first: 53.333 }],
+  }),
+  spec({
+    slug: 'watts-to-lumens-calculator',
+    name: 'Watts to lumens calculator',
+    group: 'electric',
+    emoji: '💡',
+    summary: 'Find the brightness in lumens from a lamp’s watts and efficacy.',
+    topic: 'watts to lumens',
+    what: 'The light a lamp gives in lumens is its power in watts multiplied by its luminous efficacy in lumens per watt.',
+    keywords: 'watt to lumen bulb brightness led efficacy lamp',
+    fields: [num('w', 'Power (W)', 10, { min: 0, step: 1 }), eff()],
+    solve: (v) => positive(v, 'w', 'eff') ?? [{ label: 'Brightness (lm)', value: n(v, 'w') * n(v, 'eff') }],
+    formula: ['Φ (lm) = P (W) × efficacy (lm/W)'],
+    examples: [{ w: 60, eff: 15 }, { w: 9, eff: 100 }, { w: 36, eff: 70 }],
+    faqs: [
+      { q: 'How many lumens is a 60 watt bulb?', a: 'An old 60 W incandescent gives about 800 lumens, roughly 13 to 15 lm/W.' },
+      { q: 'What efficacy should I use for an LED?', a: 'Most LED bulbs give 80 to 120 lm/W. Check the pack for lumens and watts and divide.' },
+    ],
+    related: ['lumens-to-watts-calculator', 'watts-to-lux-calculator', 'lumens-to-lux-calculator'],
+    ref: { question: 'How many lumens does a lamp give per watt of power?', note: 'Using an efficacy of 80 lm/W.', field: 'w', values: [3, 5, 9, 10, 20, 50], show: [0] },
+    checks: [{ first: 800 }],
+  }),
+  spec({
+    slug: 'lumens-to-lux-calculator',
+    name: 'Lumens to lux calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Convert lumens to lux for the area the light falls on.',
+    topic: 'lumens to lux',
+    what: 'Lux is the light that lands on each square metre, so it is the lumens divided by the area they cover.',
+    keywords: 'lumen to lux illuminance area room lighting',
+    fields: [num('lm', 'Brightness (lumens)', 1000, { min: 0, step: 50 }), area()],
+    solve: (v) => positive(v, 'lm', 'a') ?? [{ label: 'Illuminance (lux)', value: n(v, 'lm') / n(v, 'a') }, { label: 'Illuminance (footcandles)', value: n(v, 'lm') / n(v, 'a') / FC }],
+    formula: ['E (lux) = Φ (lm) ÷ A (m²)'],
+    examples: [{ lm: 800, a: 4 }, { lm: 3000, a: 15 }, { lm: 10000, a: 50 }],
+    faqs: [
+      { q: 'How do I convert lumens to lux?', a: 'Divide the lumens by the area in square metres. 1,000 lumens spread over 10 m² is 100 lux.' },
+      { q: 'How many lux do I need in a room?', a: 'About 100 to 300 lux for living areas, 300 to 500 for kitchens and offices, and more for detailed work.' },
+    ],
+    related: ['lux-to-lumens-calculator', 'lumens-to-watts-calculator', 'lux-to-footcandles-calculator'],
+    ref: { question: 'How many lux does 1,000 lumens give over each area?', note: 'Even light over the whole area; real rooms lose some to walls and shadows.', field: 'a', values: [2, 5, 10, 20, 50, 100], show: [0] },
+    checks: [{ first: 100 }],
+  }),
+  spec({
+    slug: 'lux-to-lumens-calculator',
+    name: 'Lux to lumens calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Find the lumens needed to reach a lux level over an area.',
+    topic: 'lux to lumens',
+    what: 'The lumens needed to light a surface equal the lux you want multiplied by the area in square metres.',
+    keywords: 'lux to lumen illuminance area room lighting how many lumens do i need',
+    fields: [num('lux', 'Illuminance (lux)', 100, { min: 0, step: 10 }), area()],
+    solve: (v) => positive(v, 'lux', 'a') ?? [{ label: 'Brightness (lm)', value: n(v, 'lux') * n(v, 'a') }],
+    formula: ['Φ (lm) = E (lux) × A (m²)'],
+    examples: [{ lux: 300, a: 12 }, { lux: 500, a: 20 }, { lux: 150, a: 6 }],
+    faqs: [
+      { q: 'How do I convert lux to lumens?', a: 'Multiply the lux by the area in square metres. 100 lux over 10 m² needs 1,000 lumens.' },
+      { q: 'Should I add extra for lost light?', a: 'Yes. Walls, shades and fittings absorb light, so rooms often need 20 to 50% more lumens than the plain sum.' },
+    ],
+    related: ['lumens-to-lux-calculator', 'lux-to-watts-calculator', 'watts-to-lumens-calculator'],
+    ref: { question: 'How many lumens does each lux level need over 10 m²?', note: 'Lumens = lux × 10.', field: 'lux', values: [50, 100, 200, 300, 500, 750], show: [0] },
+    checks: [{ first: 1000 }],
+  }),
+  spec({
+    slug: 'lux-to-watts-calculator',
+    name: 'Lux to watts calculator',
+    group: 'electric',
+    emoji: '💡',
+    summary: 'Find the watts needed to light an area to a lux level.',
+    topic: 'lux to watts',
+    what: 'The watts needed to light an area are the lux times the area, which gives lumens, divided by the lamp’s efficacy in lumens per watt.',
+    keywords: 'lux to watt power needed room lighting led efficacy',
+    fields: [num('lux', 'Illuminance (lux)', 300, { min: 0, step: 10 }), area(), eff()],
+    solve: (v) => positive(v, 'lux', 'a', 'eff') ?? [{ label: 'Power (W)', value: (n(v, 'lux') * n(v, 'a')) / n(v, 'eff') }, { label: 'Brightness needed (lm)', value: n(v, 'lux') * n(v, 'a') }],
+    formula: ['P (W) = E (lux) × A (m²) ÷ efficacy (lm/W)'],
+    examples: [{ lux: 500, a: 20, eff: 100 }, { lux: 150, a: 12, eff: 15 }, { lux: 300, a: 10, eff: 80 }],
+    faqs: [
+      { q: 'How do I convert lux to watts?', a: 'Multiply lux by the area for lumens, then divide by the lamp’s lumens per watt. 300 lux over 10 m² with an 80 lm/W lamp is 37.5 W.' },
+      { q: 'Why does it depend on the area?', a: 'Lux is light per square metre, so a bigger area needs more lumens and so more watts for the same lux.' },
+    ],
+    related: ['watts-to-lux-calculator', 'lux-to-lumens-calculator', 'lumens-to-watts-calculator'],
+    ref: { question: 'How many watts does each lux level need over 10 m²?', note: 'Using an efficacy of 80 lm/W.', field: 'lux', values: [100, 200, 300, 500, 750, 1000], show: [0] },
+    checks: [{ first: 37.5 }],
+  }),
+  spec({
+    slug: 'watts-to-lux-calculator',
+    name: 'Watts to lux calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Find the lux a lamp gives over an area from its watts and efficacy.',
+    topic: 'watts to lux',
+    what: 'Lux is the lamp’s watts times its efficacy, which gives lumens, divided by the area in square metres the light falls on.',
+    keywords: 'watt to lux illuminance lamp area efficacy room',
+    fields: [num('w', 'Power (W)', 20, { min: 0, step: 1 }), eff(), area()],
+    solve: (v) => positive(v, 'w', 'eff', 'a') ?? [{ label: 'Illuminance (lux)', value: (n(v, 'w') * n(v, 'eff')) / n(v, 'a') }, { label: 'Brightness (lm)', value: n(v, 'w') * n(v, 'eff') }],
+    formula: ['E (lux) = P (W) × efficacy (lm/W) ÷ A (m²)'],
+    examples: [{ w: 60, eff: 15, a: 10 }, { w: 10, eff: 100, a: 5 }, { w: 36, eff: 70, a: 12 }],
+    faqs: [
+      { q: 'How do I convert watts to lux?', a: 'Multiply watts by efficacy for lumens, then divide by the area in square metres. 20 W at 80 lm/W over 10 m² is 160 lux.' },
+      { q: 'Is this exact for a real room?', a: 'It assumes the light spreads evenly and nothing is lost. Use it as a guide, not a lighting design.' },
+    ],
+    related: ['lux-to-watts-calculator', 'watts-to-lumens-calculator', 'lumens-to-lux-calculator'],
+    ref: { question: 'How many lux does each wattage give over 10 m²?', note: 'Using an efficacy of 80 lm/W.', field: 'w', values: [5, 10, 20, 40, 60, 100], show: [0] },
+    checks: [{ first: 160 }],
+  }),
+
+  // ---------------------------------------------------------------- candela
+  spec({
+    slug: 'lumens-to-candela-calculator',
+    name: 'Lumens to candela calculator',
+    group: 'electric',
+    emoji: '🔦',
+    summary: 'Convert lumens to candela for a given beam angle.',
+    topic: 'lumens to candela',
+    what: 'Candela is light intensity in one direction: the lumens divided by the solid angle of the beam, which depends on the beam angle.',
+    keywords: 'lumen to candela cd beam angle steradian spotlight led',
+    fields: [num('lm', 'Brightness (lumens)', 1000, { min: 0, step: 50 }), angle()],
+    solve: (v) => badAngle(v) ?? positive(v, 'lm') ?? [{ label: 'Intensity (cd)', value: n(v, 'lm') / solid(n(v, 'ang')) }, { label: 'Solid angle (sr)', value: solid(n(v, 'ang')) }],
+    formula: ['I (cd) = Φ (lm) ÷ Ω (sr)', 'Ω (sr) = 2π × (1 − cos(θ ÷ 2))'],
+    examples: [{ lm: 400, ang: 36 }, { lm: 1000, ang: 60 }, { lm: 800, ang: 360 }],
+    faqs: [
+      { q: 'How do I convert lumens to candela?', a: 'Divide the lumens by the solid angle, 2π × (1 − cos(θ ÷ 2)). For a 120° beam that is π, so 1,000 lm is 318.3 cd.' },
+      { q: 'Why does a narrow beam give more candela?', a: 'The same lumens squeezed into a smaller cone are brighter in that direction, so the candela value is higher.' },
+    ],
+    related: ['candela-to-lumens-calculator', 'lumens-to-millicandela-calculator', 'candela-to-lux-calculator'],
+    ref: { question: 'How many candela is 1,000 lumens at each beam angle?', note: 'Candela = lumens ÷ solid angle of the beam.', field: 'ang', values: [10, 25, 45, 60, 90, 120, 360], show: [0] },
+    checks: [{ first: 318.31 }],
+  }),
+  spec({
+    slug: 'candela-to-lumens-calculator',
+    name: 'Candela to lumens calculator',
+    group: 'electric',
+    emoji: '🔦',
+    summary: 'Convert candela to lumens for a given beam angle.',
+    topic: 'candela to lumens',
+    what: 'The lumens a source gives are its intensity in candela multiplied by the solid angle of the beam in steradians.',
+    keywords: 'candela to lumen cd beam angle steradian spotlight',
+    fields: [num('cd', 'Intensity (cd)', 100, { min: 0, step: 10 }), angle()],
+    solve: (v) => badAngle(v) ?? positive(v, 'cd') ?? [{ label: 'Brightness (lm)', value: n(v, 'cd') * solid(n(v, 'ang')) }, { label: 'Solid angle (sr)', value: solid(n(v, 'ang')) }],
+    formula: ['Φ (lm) = I (cd) × Ω (sr)', 'Ω (sr) = 2π × (1 − cos(θ ÷ 2))'],
+    examples: [{ cd: 1000, ang: 25 }, { cd: 50, ang: 120 }, { cd: 1, ang: 360 }],
+    faqs: [
+      { q: 'How do I convert candela to lumens?', a: 'Multiply the candela by the solid angle. 100 cd in a 120° beam is 100 × π = 314.2 lumens.' },
+      { q: 'What is 1 candela in lumens?', a: 'For a source that shines equally in all directions, 1 cd is 4π, about 12.57 lumens.' },
+    ],
+    related: ['lumens-to-candela-calculator', 'candela-to-lux-calculator', 'millicandela-to-lumens-calculator'],
+    ref: { question: 'How many lumens is 100 candela at each beam angle?', note: 'Lumens = candela × solid angle.', field: 'ang', values: [10, 30, 60, 90, 120, 180, 360], show: [0] },
+    checks: [{ first: 314.16 }, { values: { ang: 360, cd: 1 }, first: 12.566 }],
+  }),
+  spec({
+    slug: 'candela-to-lux-calculator',
+    name: 'Candela to lux calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Convert candela to lux at a given distance.',
+    topic: 'candela to lux',
+    what: 'The lux on a surface facing the source is its intensity in candela divided by the square of the distance in metres.',
+    keywords: 'candela to lux cd distance inverse square illuminance',
+    fields: [num('cd', 'Intensity (cd)', 100, { min: 0, step: 10 }), num('d', 'Distance (m)', 2, { min: 0, step: 0.5 })],
+    solve: (v) => positive(v, 'cd', 'd') ?? [{ label: 'Illuminance (lux)', value: n(v, 'cd') / n(v, 'd') ** 2 }, { label: 'Illuminance (footcandles)', value: n(v, 'cd') / n(v, 'd') ** 2 / FC }],
+    formula: ['E (lux) = I (cd) ÷ d² (m²)'],
+    examples: [{ cd: 1000, d: 5 }, { cd: 50, d: 1 }, { cd: 300, d: 3 }],
+    faqs: [
+      { q: 'How do I convert candela to lux?', a: 'Divide the candela by the distance squared. 100 cd at 2 m is 100 ÷ 4 = 25 lux.' },
+      { q: 'What happens if I double the distance?', a: 'The lux falls to a quarter. This is the inverse-square law.' },
+    ],
+    related: ['lux-to-candela-calculator', 'candela-to-lumens-calculator', 'lux-to-footcandles-calculator'],
+    ref: { question: 'How many lux does 100 candela give at each distance?', note: 'Lux = candela ÷ distance squared.', field: 'd', values: [0.5, 1, 2, 3, 5, 10], show: [0] },
+    checks: [{ first: 25 }],
+  }),
+  spec({
+    slug: 'lux-to-candela-calculator',
+    name: 'Lux to candela calculator',
+    group: 'electric',
+    emoji: '🔦',
+    summary: 'Convert lux at a distance to the intensity in candela.',
+    topic: 'lux to candela',
+    what: 'The intensity of a source in candela is the lux measured on a surface facing it multiplied by the square of the distance in metres.',
+    keywords: 'lux to candela cd distance inverse square intensity',
+    fields: [num('lux', 'Illuminance (lux)', 25, { min: 0, step: 5 }), num('d', 'Distance (m)', 2, { min: 0, step: 0.5 })],
+    solve: (v) => positive(v, 'lux', 'd') ?? [{ label: 'Intensity (cd)', value: n(v, 'lux') * n(v, 'd') ** 2 }],
+    formula: ['I (cd) = E (lux) × d² (m²)'],
+    examples: [{ lux: 40, d: 5 }, { lux: 100, d: 1 }, { lux: 8, d: 3 }],
+    faqs: [
+      { q: 'How do I convert lux to candela?', a: 'Multiply the lux by the distance squared. 25 lux at 2 m is 25 × 4 = 100 cd.' },
+      { q: 'Does the surface need to face the light?', a: 'Yes. The formula assumes the light meets the surface head on. At an angle, divide by the cosine of the angle first.' },
+    ],
+    related: ['candela-to-lux-calculator', 'lumens-to-candela-calculator', 'lux-to-lumens-calculator'],
+    ref: { question: 'How many candela is 25 lux at each distance?', note: 'Candela = lux × distance squared.', field: 'd', values: [0.5, 1, 2, 3, 5, 10], show: [0] },
+    checks: [{ first: 100 }],
+  }),
+  spec({
+    slug: 'lux-to-footcandles-calculator',
+    name: 'Lux to footcandles calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Convert lux to footcandles (fc) with the exact factor.',
+    topic: 'lux to footcandles',
+    what: 'A footcandle is one lumen per square foot, which equals 10.7639 lux, so footcandles are the lux divided by 10.7639. US lighting standards still quote footcandles.',
+    keywords: 'lux to footcandle fc illuminance unit convert',
+    fields: [num('lux', 'Illuminance (lux)', 100, { min: 0, step: 10 })],
+    solve: (v) => positive(v, 'lux') ?? [{ label: 'Illuminance (footcandles)', value: n(v, 'lux') / FC }],
+    formula: ['E (fc) = E (lux) ÷ 10.7639'],
+    examples: [{ lux: 300 }, { lux: 500 }, { lux: 10000 }],
+    faqs: [
+      { q: 'How many footcandles is 1 lux?', a: 'About 0.0929 footcandles.' },
+      { q: 'Why is the factor 10.7639?', a: 'A square foot is 0.092903 m², so one lumen per square foot is 1 ÷ 0.092903 = 10.7639 lumens per square metre.' },
+    ],
+    related: ['footcandles-to-lux-calculator', 'lumens-to-lux-calculator', 'candela-to-lux-calculator'],
+    ref: { question: 'How many footcandles is each lux level?', note: 'Footcandles = lux ÷ 10.7639.', field: 'lux', values: [50, 100, 300, 500, 1000, 10000], show: [0] },
+    checks: [{ first: 9.2903 }],
+  }),
+  spec({
+    slug: 'footcandles-to-lux-calculator',
+    name: 'Footcandles to lux calculator',
+    group: 'electric',
+    emoji: '🔆',
+    summary: 'Convert footcandles (fc) to lux with the exact factor.',
+    topic: 'footcandles to lux',
+    what: 'One footcandle is one lumen per square foot, which equals 10.7639 lux, so lux are the footcandles multiplied by 10.7639. US lighting standards still quote footcandles.',
+    keywords: 'footcandle to lux fc illuminance unit convert',
+    fields: [num('fc', 'Illuminance (footcandles)', 10, { min: 0, step: 1 })],
+    solve: (v) => positive(v, 'fc') ?? [{ label: 'Illuminance (lux)', value: n(v, 'fc') * FC }],
+    formula: ['E (lux) = E (fc) × 10.7639'],
+    examples: [{ fc: 1 }, { fc: 30 }, { fc: 100 }],
+    faqs: [
+      { q: 'How many lux is 1 footcandle?', a: 'About 10.76 lux.' },
+      { q: 'What footcandle level is normal for an office?', a: 'Around 30 to 50 footcandles, or 320 to 540 lux, is typical.' },
+    ],
+    related: ['lux-to-footcandles-calculator', 'lux-to-lumens-calculator', 'candela-to-lux-calculator'],
+    ref: { question: 'How many lux is each footcandle level?', note: 'Lux = footcandles × 10.7639.', field: 'fc', values: [1, 5, 10, 30, 50, 100], show: [0] },
+    checks: [{ first: 107.639 }],
+  }),
+  spec({
+    slug: 'lumens-to-millicandela-calculator',
+    name: 'Lumens to millicandela calculator',
+    group: 'electric',
+    emoji: '🔦',
+    summary: 'Convert lumens to millicandela (mcd) for a given beam angle.',
+    topic: 'lumens to millicandela',
+    what: 'A millicandela is one thousandth of a candela, so millicandela are the lumens divided by the beam’s solid angle, times 1,000.',
+    keywords: 'lumen to millicandela mcd led indicator beam angle',
+    fields: [num('lm', 'Brightness (lumens)', 1, { min: 0, step: 0.1 }), angle()],
+    solve: (v) => badAngle(v) ?? positive(v, 'lm') ?? [{ label: 'Intensity (mcd)', value: (n(v, 'lm') / solid(n(v, 'ang'))) * 1000 }, { label: 'Intensity (cd)', value: n(v, 'lm') / solid(n(v, 'ang')) }],
+    formula: ['I (mcd) = Φ (lm) ÷ Ω (sr) × 1,000', 'Ω (sr) = 2π × (1 − cos(θ ÷ 2))'],
+    examples: [{ lm: 0.02, ang: 30 }, { lm: 1, ang: 120 }, { lm: 5, ang: 60 }],
+    faqs: [
+      { q: 'How do I convert lumens to millicandela?', a: 'Divide by the solid angle and multiply by 1,000. 1 lm in a 120° beam is 1 ÷ π × 1,000 = 318.3 mcd.' },
+      { q: 'Where is mcd used?', a: 'LED indicators and small lamps are often rated in millicandela, such as 5,000 mcd for a bright 5 mm LED.' },
+    ],
+    related: ['millicandela-to-lumens-calculator', 'lumens-to-candela-calculator', 'candela-to-lumens-calculator'],
+    ref: { question: 'How many millicandela is 1 lumen at each beam angle?', note: 'mcd = lumens ÷ solid angle × 1,000.', field: 'ang', values: [15, 30, 60, 90, 120, 180], show: [0] },
+    checks: [{ first: 318.31 }],
+  }),
+  spec({
+    slug: 'millicandela-to-lumens-calculator',
+    name: 'Millicandela to lumens calculator',
+    group: 'electric',
+    emoji: '🔦',
+    summary: 'Convert millicandela (mcd) to lumens for a given beam angle.',
+    topic: 'millicandela to lumens',
+    what: 'The lumens from a source rated in millicandela are the mcd divided by 1,000, then multiplied by the beam’s solid angle in steradians.',
+    keywords: 'millicandela to lumen mcd led indicator beam angle',
+    fields: [num('mcd', 'Intensity (mcd)', 300, { min: 0, step: 10 }), angle()],
+    solve: (v) => badAngle(v) ?? positive(v, 'mcd') ?? [{ label: 'Brightness (lm)', value: (n(v, 'mcd') / 1000) * solid(n(v, 'ang')) }, { label: 'Brightness (mlm)', value: n(v, 'mcd') * solid(n(v, 'ang')) }],
+    formula: ['Φ (lm) = I (mcd) ÷ 1,000 × Ω (sr)', 'Ω (sr) = 2π × (1 − cos(θ ÷ 2))'],
+    examples: [{ mcd: 5000, ang: 30 }, { mcd: 1000, ang: 60 }, { mcd: 200, ang: 120 }],
+    faqs: [
+      { q: 'How do I convert millicandela to lumens?', a: 'Divide by 1,000 for candela, then multiply by the solid angle. 300 mcd in a 120° beam is 0.3 × π = 0.942 lm.' },
+      { q: 'Why is the lumen value so small for an LED?', a: 'Indicator LEDs are low power. 5,000 mcd in a narrow beam is only a fraction of a lumen in total.' },
+    ],
+    related: ['lumens-to-millicandela-calculator', 'candela-to-lumens-calculator', 'lumens-to-candela-calculator'],
+    ref: { question: 'How many lumens is 300 millicandela at each beam angle?', note: 'Lumens = mcd ÷ 1,000 × solid angle.', field: 'ang', values: [15, 30, 60, 90, 120, 180], show: [0] },
+    checks: [{ first: 0.9425 }],
+  }),
+
+  // ---------------------------------------------------------------- wire
+  spec({
+    slug: 'awg-to-mm-calculator',
+    name: 'AWG to mm calculator',
+    group: 'electric',
+    emoji: '🧵',
+    summary: 'Convert an AWG wire gauge to its diameter and area in mm.',
+    topic: 'AWG to mm',
+    what: 'American Wire Gauge sets the wire diameter by a fixed formula, so a bigger gauge number means a thinner wire.',
+    keywords: 'awg to mm wire gauge diameter cross section area american wire gauge convert',
+    fields: [num('g', 'AWG gauge (use −3 for 0000, −2 for 000, −1 for 00)', 12, { min: -3, max: 40, step: 1 })],
+    solve: (v) => {
+      const g = n(v, 'g');
+      if (!Number.isInteger(g) || g < -3 || g > 40) return 'Enter a whole AWG number from −3 (0000) to 40.';
+      const d = AWG_D(g);
+      return [
+        { label: 'Diameter (mm)', value: d },
+        { label: 'Cross-section area (mm²)', value: (Math.PI / 4) * d * d },
+        { label: 'Diameter (inches)', value: d / 25.4 },
+        { label: 'Area (kcmil)', value: (d / 0.0254) ** 2 / 1000 },
+      ];
+    },
+    formula: ['d (mm) = 0.127 × 92^((36 − n) ÷ 39)', 'A (mm²) = π ÷ 4 × d²'],
+    examples: [{ g: 10 }, { g: 14 }, { g: 24 }, { g: 0 }],
+    faqs: [
+      { q: 'What is the diameter of 12 AWG wire?', a: 'About 2.053 mm, with a cross-section of 3.309 mm².' },
+      { q: 'Why does a bigger AWG number mean a thinner wire?', a: 'The scale comes from the number of times a wire was drawn through dies. More draws made a thinner wire and a higher number.' },
+      { q: 'How do I write 0000 gauge?', a: 'Enter −3 for 4/0 (0000), −2 for 3/0, −1 for 2/0 and 0 for 1/0. 4/0 is 11.684 mm.' },
+    ],
+    related: ['wire-diameter-to-awg-calculator', 'voltage-drop-calculator', 'swg-to-mm-calculator'],
+    ref: { question: 'What is the diameter of each common AWG size?', note: 'Solid round wire, from the AWG formula.', field: 'g', values: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24], show: [0, 1] },
+    checks: [{ first: 2.0525 }, { values: { g: -3 }, first: 11.684 }],
+  }),
+  spec({
+    slug: 'swg-to-mm-calculator',
+    name: 'SWG to mm calculator',
+    group: 'electric',
+    emoji: '🧵',
+    summary: 'Convert a Standard Wire Gauge (SWG) number to millimetres and inches.',
+    topic: 'SWG to mm',
+    what: 'Standard Wire Gauge, the British imperial system, gives each gauge number a fixed diameter from a table, and a bigger number is a thinner wire.',
+    keywords: 'swg to mm standard wire gauge imperial british diameter inches convert',
+    fields: [num('g', 'SWG gauge (1 to 40)', 12, { min: 1, max: 40, step: 1 })],
+    solve: (v) => {
+      const g = n(v, 'g');
+      if (!Number.isInteger(g) || g < 1 || g > 40) return 'Enter a whole SWG number from 1 to 40.';
+      const inches = SWG_IN[g - 1]!;
+      return [
+        { label: 'Diameter (mm)', value: inches * 25.4 },
+        { label: 'Diameter (inches)', value: inches },
+        { label: 'Cross-section area (mm²)', value: (Math.PI / 4) * (inches * 25.4) ** 2 },
+      ];
+    },
+    formula: ['d (mm) = d (inches) × 25.4', 'A (mm²) = π ÷ 4 × d²'],
+    examples: [{ g: 10 }, { g: 18 }, { g: 30 }],
+    faqs: [
+      { q: 'What is the diameter of 12 SWG wire?', a: '0.104 inches, which is 2.642 mm.' },
+      { q: 'Is SWG the same as AWG?', a: 'No. They are different scales. 12 SWG is 2.642 mm and 12 AWG is 2.053 mm, so always check which one a datasheet means.' },
+    ],
+    related: ['awg-to-mm-calculator', 'wire-diameter-to-awg-calculator', 'voltage-drop-calculator'],
+    ref: { question: 'What is the diameter of each common SWG size?', note: 'From the Standard Wire Gauge table, in millimetres and inches.', field: 'g', values: [8, 10, 12, 14, 16, 18, 20, 22], show: [0, 1] },
+    checks: [{ first: 2.6416 }, { values: { g: 10 }, first: 3.2512 }],
+  }),
+  spec({
+    slug: 'wire-diameter-to-awg-calculator',
+    name: 'Wire diameter to AWG calculator',
+    group: 'electric',
+    emoji: '🧵',
+    summary: 'Find the AWG gauge for a wire diameter in millimetres.',
+    topic: 'wire diameter to AWG',
+    what: 'The AWG number for a wire follows from its diameter by inverting the AWG formula, then rounding to the nearest whole gauge.',
+    keywords: 'wire diameter to awg gauge mm measure wire size caliper',
+    fields: [num('d', 'Wire diameter (mm)', 2.05, { min: 0, step: 0.05 })],
+    solve: (v) => positive(v, 'd') ?? ((g) => [
+      { label: 'Nearest AWG gauge', value: Math.round(g) },
+      { label: 'Exact AWG value', value: g },
+      { label: 'Cross-section area (mm²)', value: (Math.PI / 4) * n(v, 'd') ** 2 },
+    ])(36 - (39 * Math.log(n(v, 'd') / 0.127)) / Math.log(92)),
+    formula: ['n = 36 − 39 × log₉₂(d ÷ 0.127)', 'A (mm²) = π ÷ 4 × d²'],
+    examples: [{ d: 1.63 }, { d: 0.64 }, { d: 2.59 }],
+    faqs: [
+      { q: 'How do I find the AWG of a wire?', a: 'Measure the bare copper with a caliper, without the insulation, and enter it in millimetres. 2.05 mm is 12 AWG.' },
+      { q: 'Why is the answer sometimes not a whole number?', a: 'Real wire varies a little. The calculator shows the exact value and the nearest standard gauge.' },
+    ],
+    related: ['awg-to-mm-calculator', 'swg-to-mm-calculator', 'voltage-drop-calculator'],
+    ref: { question: 'Which AWG gauge matches each wire diameter?', note: 'Bare wire diameter in millimetres.', field: 'd', values: [0.5, 0.81, 1.02, 1.63, 2.05, 2.59, 3.26], show: [0] },
+    checks: [{ first: 12 }],
+  }),
+  spec({
+    slug: 'voltage-drop-calculator',
+    name: 'Voltage drop calculator',
+    group: 'electric',
+    emoji: '📉',
+    summary: 'Find the voltage drop along a copper or aluminium wire from AWG size, length and current.',
+    topic: 'voltage drop',
+    what: 'Voltage drop is the voltage a wire loses to its own resistance.',
+    keywords: 'voltage drop calculator wire awg copper aluminium cable length current percent three phase',
+    fields: [
+      num('i', 'Current (A)', 10, { min: 0, step: 1 }),
+      num('l', 'One-way wire length (m)', 30, { min: 0, step: 1 }),
+      num('g', 'AWG gauge', 12, { min: 0, max: 40, step: 1 }),
+      sel('mat', 'Wire material', 'cu', [['cu', 'Copper'], ['al', 'Aluminium']]),
+      sel('ph', 'Circuit', '1', [['1', 'Single phase or DC (two wires)'], ['3', 'Three phase']]),
+      num('v', 'Supply voltage (V)', 230, { min: 0, step: 1 }),
+    ],
+    solve: (v) => {
+      const g = n(v, 'g');
+      if (!Number.isInteger(g) || g < 0 || g > 40) return 'Enter a whole AWG number from 0 to 40.';
+      const bad = positive(v, 'i', 'l', 'v');
+      if (bad) return bad;
+      const d = AWG_D(g) / 1000; // metres
+      const rPerM = RHO[s(v, 'mat')]! / ((Math.PI / 4) * d * d);
+      const drop = (s(v, 'ph') === '3' ? Math.sqrt(3) : 2) * n(v, 'i') * rPerM * n(v, 'l');
+      return [
+        { label: 'Voltage drop (V)', value: drop },
+        { label: 'Voltage drop (% of supply)', value: (drop / n(v, 'v')) * 100 },
+        { label: 'Voltage at the load (V)', value: n(v, 'v') - drop },
+        { label: 'Wire resistance (Ω per metre)', value: rPerM },
+      ];
+    },
+    formula: ['V drop = 2 × I × R × L for single phase or DC', 'V drop = √3 × I × R × L for three phase', 'R (Ω/m) = ρ ÷ A, with ρ = 1.724 × 10⁻⁸ Ω·m for copper and 2.82 × 10⁻⁸ Ω·m for aluminium'],
+    examples: [{ i: 15, l: 20, g: 14 }, { i: 30, l: 50, g: 8, mat: 'al' }, { i: 20, l: 100, g: 6, ph: '3', v: 400 }],
+    faqs: [
+      { q: 'How much voltage drop is acceptable?', a: 'Many codes suggest keeping it under 3% on a branch circuit and 5% overall. Your local wiring rules decide.' },
+      { q: 'How do I reduce voltage drop?', a: 'Use a thicker wire (a smaller AWG number), shorten the run, or raise the supply voltage so the same power needs less current.' },
+      { q: 'Does this account for temperature?', a: 'It uses resistivity at 20 °C. Hot wire has higher resistance, so the real drop is a little more.' },
+    ],
+    related: ['awg-to-mm-calculator', 'ohms-law-calculator', 'amps-to-watts-calculator'],
+    ref: { question: 'What is the voltage drop for each AWG size?', note: 'Copper, 10 A over 30 m, single phase at 230 V.', field: 'g', values: [6, 8, 10, 12, 14, 16], show: [0, 1] },
+    checks: [{ first: 3.1262 }, { values: { mat: 'al' }, first: 5.114 }],
+  }),
+];
