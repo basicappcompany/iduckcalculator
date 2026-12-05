@@ -151,6 +151,7 @@ function DataTable({ table, cur, tr }: { table: Table; cur: string; tr: Tr }) {
 
 function FieldInput({ f, value, onChange, cur, tr }: { f: Field; value: number | string; onChange: (v: string) => void; cur: string; tr: Tr }) {
   const id = `f-${f.id}`;
+  const [dragging, setDragging] = useState(false);
   if (f.kind === 'select') {
     return (
       <div class="grid gap-1">
@@ -185,7 +186,26 @@ function FieldInput({ f, value, onChange, cur, tr }: { f: Field; value: number |
         <label for={id} class="text-sm font-bold">
           {tr(f.label)}
         </label>
-        <textarea id={id} class="input min-h-20" value={String(value)} onInput={(e) => onChange(e.currentTarget.value)} />
+        <textarea
+          id={id}
+          class={dragging ? 'input min-h-20 outline outline-2' : 'input min-h-20'}
+          value={String(value)}
+          onInput={(e) => onChange(e.currentTarget.value)}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const file = e.dataTransfer?.files?.[0];
+            // A dropped text or CSV file fills the box; the file never leaves the device.
+            if (file && file.size <= 1_000_000) void file.text().then((t) => onChange(t.replace(/[
+
+]+/g, ', ').trim()));
+          }}
+        />
         {f.hint && <p class="text-xs text-muted">{tr(f.hint)}</p>}
       </div>
     );
