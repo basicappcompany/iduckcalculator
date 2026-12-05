@@ -201,9 +201,7 @@ function FieldInput({ f, value, onChange, cur, tr }: { f: Field; value: number |
             setDragging(false);
             const file = e.dataTransfer?.files?.[0];
             // A dropped text or CSV file fills the box; the file never leaves the device.
-            if (file && file.size <= 1_000_000) void file.text().then((t) => onChange(t.replace(/[
-
-]+/g, ', ').trim()));
+            if (file && file.size <= 1_000_000) void file.text().then((t) => onChange(t.split(/\r?\n/).filter(Boolean).join(', ').trim()));
           }}
         />
         {f.hint && <p class="text-xs text-muted">{tr(f.hint)}</p>}

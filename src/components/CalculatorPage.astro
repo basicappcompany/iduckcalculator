@@ -29,7 +29,7 @@ const def = calcBySlug(slug)!;
 const path = calcPath(slug);
 const related = def.related.map((r) => calcBySlug(r)!);
 // A country's calculators list only that country's others: India's tax pages are not 'more' for a US visitor.
-const mates = calcsInGroup(def.group).filter((c) => c.slug !== slug && !def.related.includes(c.slug) && c.country === def.country).slice(0, 4);
+const mates = calcsInGroup(def.group, lang).filter((c) => c.slug !== slug && !def.related.includes(c.slug) && c.country === def.country).slice(0, 4);
 // Written out one by one so the translation collector finds each name.
 const countryNames = { in: tt('India'), us: tt('United States'), uk: tt('United Kingdom'), ca: tt('Canada'), au: tt('Australia'), de: tt('Germany') };
 const guide = GUIDES.find((g) => g.calcs.includes(slug));
