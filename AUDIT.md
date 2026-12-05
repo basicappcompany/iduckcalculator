@@ -1,5 +1,6 @@
 # Security, SEO and AI-answer audit: iduckcalculator.com
 - 2026-11-23: a credential in `claude-toggle.bat` (committed 2026-11-14) was found in the public repository. The file was untracked and ignored (old-repo PRs 45 and 46) and removed from every commit by rewriting the history, which was published as a new repository with the same name (the old one was renamed `iduckcalculator-old` and made private, and still holds the key until the owner deletes it), so the key must be rotated. The live site stayed up (200 through Cloudflare, deploy green).
+- 2026-12-05: every repository on the account (13, public and private, every branch and commit) was scanned for API keys, tokens, private keys and secret files: no live key in any public repo (only obvious test fixtures). `claude-toggle.bat` was removed from every commit of both branches of `iduckcalculator-old` and force-pushed; its pull request records still hold the old commits, so the repo still has to be deleted. All local repos now commit as the GitHub noreply identity.
 
 Started 2026-11-13. Each item is **Fixed**, **Already fine** or **Needs you**. The log at the bottom says what was checked and when.
 
@@ -65,7 +66,7 @@ Started 2026-11-13. Each item is **Fixed**, **Already fine** or **Needs you**. T
 1. **Cloudflare, AI crawlers (zone iduckcalculator.com):** Security, Bots (it may be called "AI Crawl Control" or "Block AI bots"): make sure AI crawlers are **allowed** and that "Manage your robots.txt" / managed robots.txt is off, so Cloudflare does not add its own rules on top of ours. Caching, Configuration: turn on "Crawler Hints" (IndexNow).
 2. **Search Console and Bing:** done (see B2a and B2b). In a day or two, look at the Pages report in Search Console to see how many URLs Google has indexed, and keep the verification TXT record in DNS.
 3. **Sister sites:** iduckimg.com has no link to iduckcalculator.com in its page source; iduckpdf.com's links could not be read. Add a link from each if you want them to point here.
-4. **Leaked API key (urgent):** rotate the key that was in `claude-toggle.bat` (Anthropic Console: revoke, create a new one, check usage since 2026-11-14), delete the old private repository `iduckcalculator-old` (the site has been served from the new repository since 2026-11-24; the old one still holds the key in its history), and turn on secret scanning and push protection (A5b).
+4. **Leaked API key (urgent):** rotate the key that was in `claude-toggle.bat` (Anthropic Console: revoke, create a new one, check usage since 2026-11-14), delete the old private repository `iduckcalculator-old` (the site has been served from the new repository since 2026-11-24; since 2026-12-05 its branches no longer contain the file, but its pull request records still hold the old commits), and turn on secret scanning and push protection (A5b).
 
 ## Log
 - 2026-11-13: Search Console and Bing set up; PageSpeed re-run; AI-crawler fetch test.
