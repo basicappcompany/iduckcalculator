@@ -20,7 +20,7 @@ const EVERYWHERE = new Set<string>([
   '/guides/',
   hubPath(),
   ...liveCountries().map((c) => hubPath(c)),
-  ...CALCULATORS.map((c) => calcPath(c.slug)),
+  ...CALCULATORS.filter((c) => !c.englishOnly).map((c) => calcPath(c.slug)),
   ...GUIDES.map((g) => guidePath(g.slug)),
   ...COMMUNITY.filter((p) => p.indexable).map((p) => communityPath(p.slug)),
 ]);

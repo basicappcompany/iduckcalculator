@@ -252,6 +252,18 @@ export default function CalculatorTool({ slug, strings }: { slug: string; /** Th
   return (
     <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <form class="card grid content-start gap-4 p-5" onSubmit={(e) => e.preventDefault()} aria-label={tr('Inputs')} noValidate>
+        {def.examples && (
+          <div class="grid gap-2" role="group" aria-label="Try an example">
+            <p class="text-sm font-bold">Try an example</p>
+            <div class="flex flex-wrap gap-2">
+              {def.examples.map((ex) => (
+                <button key={ex.label} type="button" class="chip" onClick={() => setValues({ ...defaultValues(def), ...ex.values })}>
+                  {ex.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {def.fields.map((f) => (
           <FieldInput key={f.id} f={f} cur={cur} tr={tr} value={values[f.id] ?? ''} onChange={(v) => setValues((old) => ({ ...old, [f.id]: v }))} />
         ))}
@@ -289,6 +301,16 @@ export default function CalculatorTool({ slug, strings }: { slug: string; /** Th
               {!big && rest.length === 0 && <p>{tr('Nothing to show yet.')}</p>}
             </section>
             {result.note && <p class="text-sm text-muted">{tr(result.note)}</p>}
+            {result.steps && result.steps.length > 0 && (
+              <section class="card p-4" aria-label="Step by step">
+                <p class="eyebrow">Step by step</p>
+                <ol class="mt-2 grid list-decimal gap-1 pl-5 text-sm">
+                  {result.steps.map((st, i) => (
+                    <li key={i}>{st}</li>
+                  ))}
+                </ol>
+              </section>
+            )}
             {result.chart && <BarChart chart={result.chart} cur={cur} tr={tr} />}
             {result.table && <DataTable table={result.table} cur={cur} tr={tr} />}
           </>

@@ -11,7 +11,7 @@ const cell = (slug: string, row: string, col = 1): string => {
 
 describe('reference tables', () => {
   it('exist for every calculator, with real content', () => {
-    expect(REFERENCE_SLUGS.sort()).toEqual(CALCULATORS.map((c) => c.slug).sort());
+    expect(REFERENCE_SLUGS.sort()).toEqual(CALCULATORS.filter((c) => !c.referenceTable).map((c) => c.slug).sort());
     for (const c of CALCULATORS) {
       const t = referenceFor(c.slug)!;
       expect(t.question, c.slug).toMatch(/\?$/);

@@ -370,6 +370,7 @@ const TABLES: Record<string, () => Reference> = {
 
 export function referenceFor(slug: string): Reference | null {
   const make = TABLES[slug];
-  return make ? make() : null;
+  if (make) return make();
+  return calcBySlug(slug)?.referenceTable ?? null;
 }
 export const REFERENCE_SLUGS = Object.keys(TABLES);

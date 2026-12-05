@@ -11,7 +11,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CALCULATORS, calcBySlug, defaultValues } from '../calc';
+import { calcsFor, calcBySlug, defaultValues } from '../calc';
 import { ANSWER_META, answerFor, topicOf } from '../calc/answers';
 import { referenceFor } from '../calc/reference';
 import { GUIDES } from '../guides';
@@ -37,6 +37,8 @@ export interface Collected {
 }
 
 const ROOT = process.cwd();
+/** English-only calculators have no translations, so the translation work leaves them out. */
+const TRANSLATED_CALCS = calcsFor('xx');
 const walk = (dir: string, ext: RegExp): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -67,7 +69,7 @@ function collectNow(): Collected {
   };
 
   // 1. explicit
-  for (const def of CALCULATORS) {
+  for (const def of TRANSLATED_CALCS) {
     add(def.name, def.slug);
     add(def.summary, def.slug);
     add(def.title, def.slug, 'title');
@@ -125,7 +127,7 @@ function collectNow(): Collected {
 
   // 3. the sweep: what each calculator says back, for default and odd inputs
   const calcKeys = new Map<string, string[]>();
-  for (const def of CALCULATORS) {
+  for (const def of TRANSLATED_CALCS) {
     const keys = new Set<string>();
     const keep = (s: string | undefined) => {
       if (!s) return;

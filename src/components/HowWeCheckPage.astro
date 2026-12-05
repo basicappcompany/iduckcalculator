@@ -1,6 +1,6 @@
 ---
 import CommunityLayout from './CommunityLayout.astro';
-import { CALCULATORS } from '../lib/calc';
+import { calcsFor } from '../lib/calc';
 import { LAST_REVIEWED, TRUST, allSources } from '../lib/calc/sources';
 import { GUIDES } from '../lib/guides';
 import { CONTACT_EMAIL } from '../lib/contact';
@@ -40,7 +40,7 @@ const mistake = fill(tt('Please {tell}, with what you typed and what you expecte
 >
   <section class="card p-5">
     <h2 class="text-2xl font-black tracking-tight">{tt('How is each result tested?')}</h2>
-    <p class="mt-2">{fill(tt('Each of the {n} calculators has automatic tests that compare its result with a known answer. For example, a ₹10,00,000 loan at 9% over 20 years must give an EMI of ₹8,997, and 70 kg at 175 cm must give a BMI of 22.9. The tests also check that every calculator page has its formula, a worked example, a set of questions and answers, and links to related tools, and that no page shows an empty or invalid number.'), { n: CALCULATORS.length })}</p>
+    <p class="mt-2">{fill(tt('Each of the {n} calculators has automatic tests that compare its result with a known answer. For example, a ₹10,00,000 loan at 9% over 20 years must give an EMI of ₹8,997, and 70 kg at 175 cm must give a BMI of 22.9. The tests also check that every calculator page has its formula, a worked example, a set of questions and answers, and links to related tools, and that no page shows an empty or invalid number.'), { n: calcsFor(lang).length })}</p>
     <p class="mt-2">{tt('A second set of tests opens every page in a real browser, types into the calculators, and checks the answers and that nothing breaks. The tests run again on every change, and a change cannot go live unless they pass.')}</p>
   </section>
 

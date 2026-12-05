@@ -13,24 +13,27 @@ import { MATHS } from './defs/maths';
 import { DATES } from './defs/dates';
 import { HEALTH } from './defs/health';
 import { STUDENTS } from './defs/students';
+import { ELECTRIC } from './extra/electric';
 
 export { CALC_GROUPS };
 export type { CalcDef, GroupId };
 
 /** Every live calculator, in sidebar order. The home page, sidebar, search, sitemap and related links all read this list. */
-export const CALCULATORS: readonly CalcDef[] = [...LOANS, ...SAVINGS, ...SCHEMES, ...TAX, ...US_TAX, ...UK_TAX, ...CA_TAX, ...AU_TAX, ...DE_TAX, ...DE_PAYROLL, ...MATHS, ...DATES, ...HEALTH, ...STUDENTS];
+export const CALCULATORS: readonly CalcDef[] = [...LOANS, ...SAVINGS, ...SCHEMES, ...TAX, ...US_TAX, ...UK_TAX, ...CA_TAX, ...AU_TAX, ...DE_TAX, ...DE_PAYROLL, ...MATHS, ...DATES, ...HEALTH, ...STUDENTS, ...ELECTRIC];
 
 /** The home page's "Popular right now", in this order. Slugs that are not live yet are skipped. */
 const POPULAR = ['emi-calculator', 'sip-calculator', 'income-tax-calculator', 'gst-calculator', 'percentage-calculator', 'age-calculator', 'bmi-calculator', 'cgpa-to-percentage-calculator'];
 
 export const calcPath = (slug: string): string => `/${slug}/`;
 export const calcBySlug = (slug: string): CalcDef | undefined => CALCULATORS.find((c) => c.slug === slug);
-export const calcsInGroup = (group: GroupId): CalcDef[] => CALCULATORS.filter((c) => c.group === group);
+/** The calculators a language's pages list: English has all of them, the others leave out the English-only ones. */
+export const calcsFor = (lang: string = 'en'): CalcDef[] => (lang === 'en' ? [...CALCULATORS] : CALCULATORS.filter((c) => !c.englishOnly));
+export const calcsInGroup = (group: GroupId, lang: string = 'en'): CalcDef[] => calcsFor(lang).filter((c) => c.group === group);
 export const popularCalcs = (): CalcDef[] => POPULAR.map(calcBySlug).filter((c): c is CalcDef => !!c);
 export const groupName = (id: GroupId): string => CALC_GROUPS.find((g) => g.id === id)!.name;
 export const groupEmoji = (id: GroupId): string => CALC_GROUPS.find((g) => g.id === id)!.emoji;
 /** Groups that have at least one live calculator. */
-export const liveGroups = () => CALC_GROUPS.filter((g) => calcsInGroup(g.id).length > 0);
+export const liveGroups = (lang: string = 'en') => CALC_GROUPS.filter((g) => calcsInGroup(g.id, lang).length > 0);
 
 export function defaultValues(def: CalcDef): Values {
   return Object.fromEntries(def.fields.map((f) => [f.id, f.default]));

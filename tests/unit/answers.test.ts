@@ -4,7 +4,7 @@ import { ANSWER_META, answerFor, wordsIn } from '../../src/lib/calc/answers';
 
 describe('answer-first text under each calculator heading', () => {
   it('has a plain sentence for every calculator and none for a calculator that does not exist', () => {
-    expect(Object.keys(ANSWER_META).sort()).toEqual(CALCULATORS.map((c) => c.slug).sort());
+    expect(Object.keys(ANSWER_META).sort()).toEqual(CALCULATORS.filter((c) => !c.meta).map((c) => c.slug).sort());
   });
   it('is 40 to 60 words and states the formula and a worked example', () => {
     const bad = CALCULATORS.map((c) => ({ slug: c.slug, n: wordsIn(answerFor(c)) })).filter((x) => x.n < 40 || x.n > 60);

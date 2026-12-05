@@ -84,10 +84,10 @@ export function exampleOf(def: CalcDef): string {
 
 /** The 40 to 60 word answer shown directly under the heading: what it is, the formula, a worked example. */
 export function answerFor(def: CalcDef): string {
-  const meta = ANSWER_META[def.slug];
+  const meta = ANSWER_META[def.slug] ?? def.meta;
   if (!meta) throw new Error(`No answer text for ${def.slug}`);
   return `${meta.what} Formula: ${def.formula[0]}. ${exampleOf(def)}`;
 }
 
-export const topicOf = (def: CalcDef): string => ANSWER_META[def.slug]?.topic ?? def.name;
+export const topicOf = (def: CalcDef): string => (ANSWER_META[def.slug] ?? def.meta)?.topic ?? def.name;
 export const wordsIn = (s: string): number => s.split(/\s+/).filter(Boolean).length;

@@ -522,7 +522,7 @@ describe('guides quote the maths the calculators give', () => {
 
   it('links every live calculator from at least one guide', () => {
     const covered = new Set(GUIDES.flatMap((g) => g.calcs));
-    const missing = CALCULATORS.map((c) => c.slug).filter((s) => !covered.has(s));
+    const missing = CALCULATORS.filter((c) => !c.englishOnly).map((c) => c.slug).filter((s) => !covered.has(s));
     expect(missing).toEqual([]);
   });
 });

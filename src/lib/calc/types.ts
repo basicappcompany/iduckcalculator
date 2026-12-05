@@ -80,6 +80,8 @@ export interface Result {
   note?: string;
   /** Shown instead of results when the input cannot be used. */
   error?: string;
+  /** The working, one line per step, shown under the result ("Step by step"). */
+  steps?: string[];
 }
 
 export const CALC_GROUPS = [
@@ -90,6 +92,7 @@ export const CALC_GROUPS = [
   { id: 'dates', name: 'Dates & time', emoji: '📅' },
   { id: 'health', name: 'Health', emoji: '❤️' },
   { id: 'students', name: 'Students', emoji: '🎓' },
+  { id: 'electric', name: 'Electricity & lighting', emoji: '⚡' },
 ] as const;
 export type GroupId = (typeof CALC_GROUPS)[number]['id'];
 
@@ -144,6 +147,14 @@ export interface CalcDef {
   /** Exactly three related slugs. */
   related: readonly [string, string, string];
   rules?: RulesInfo;
+  /** New calculators are English only: the other languages' pages, menus and lists leave them out (their text is not translated yet). */
+  englishOnly?: boolean;
+  /** For calculators outside the main files: the "what it is" sentence and heading topic (answers.ts holds them for the others). */
+  meta?: { topic: string; what: string };
+  /** For the same: the reference table under the tool, worked out by the calculator when the module loads. */
+  referenceTable?: { question: string; note: string; columns: string[]; rows: string[][] };
+  /** Shortcut examples shown as buttons above the form: each fills the form with its values. */
+  examples?: readonly { label: string; values: Values }[];
 }
 
 export const num = (id: string, label: string, def: number, o: Partial<Omit<NumberField, 'kind' | 'id' | 'label' | 'default'>> = {}): NumberField => ({
