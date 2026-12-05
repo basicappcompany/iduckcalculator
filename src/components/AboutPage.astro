@@ -1,6 +1,6 @@
 ---
 import CommunityLayout from './CommunityLayout.astro';
-import { CALCULATORS } from '../lib/calc';
+import { calcsFor } from '../lib/calc';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { organizationLd } from '../lib/seo';
 import { fill, pageHref, type LangCode } from '../lib/i18n';
@@ -13,7 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const tt = trFor(lang);
 const link = (href: string, text: string) => `<a class="link" href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${text}</a>`;
-const n = CALCULATORS.length;
+const n = calcsFor(lang).length;
 const sections = [
   { h: tt('Who runs it'), p: fill(tt('iDuckCalculator is operated by Basic App Company. It is part of the iDuck family with {pdf}, {img} and {convert}, and it follows the same promises: no sign-up, no ads, and everything runs in your browser.'), { pdf: link('https://iduckpdf.com/', 'iDuckPDF'), img: link('https://iduckimg.com/', 'iDuckIMG'), convert: link('https://iduckconvert.com/', 'iDuckConvert') }) },
   { h: tt('What it costs'), p: tt('Using it costs nothing. The site is static files, so there is no server to run and no database. The only fixed cost is the domain name. Tips will be the only way to support it, and they are never required.') },

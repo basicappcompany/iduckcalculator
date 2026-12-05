@@ -1,5 +1,5 @@
 /** The list the Ctrl K window searches, in one language. Built at build time into /palette/<lang>.json and fetched when the window first opens. */
-import { CALCULATORS, calcPath } from '../calc';
+import { calcsFor, calcPath } from '../calc';
 import { COMMUNITY, communityPath } from '../community';
 import { GUIDES, guidePath } from '../guides';
 import { localeOf } from './index';
@@ -19,7 +19,7 @@ export function paletteData(lang: LangCode): PaletteData {
   const href = (k: string) => pageHref(lang, k);
   const community: Record<string, string> = { roadmap: c.roadmap, request: c.request, feedback: c.feedback, support: c.supportFull, settings: c.settings, 'how-we-check': c.howWeCheck, about: c.about };
   return {
-    calcs: CALCULATORS.map((d) => ({ s: d.slug, n: tt(d.name), e: d.emoji, k: `${d.name} ${tt(d.summary)} ${d.keywords}`, h: href(calcPath(d.slug)) })),
+    calcs: calcsFor(lang).map((d) => ({ s: d.slug, n: tt(d.name), e: d.emoji, k: `${d.name} ${tt(d.summary)} ${d.keywords}`, h: href(calcPath(d.slug)) })),
     pages: [
       { to: href('/'), label: c.home, icon: '🏠', kw: 'home start main', hint: tt('Page') },
       { to: '/chat/', label: c.helper, icon: '💬', kw: 'chat assistant help which calculator', hint: tt('Page') },

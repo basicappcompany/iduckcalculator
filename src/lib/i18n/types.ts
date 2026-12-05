@@ -115,6 +115,6 @@ export interface HomeText {
 export interface Locale {
   chrome: Chrome;
   /** Calculator group names by id (loans, savings, tax, maths, dates, health, students). */
-  groups: Record<'loans' | 'savings' | 'tax' | 'maths' | 'dates' | 'health' | 'students', string>;
+  groups: Record<'loans' | 'savings' | 'tax' | 'maths' | 'dates' | 'health' | 'students', string> & { electric?: string };
   home: HomeText;
 }

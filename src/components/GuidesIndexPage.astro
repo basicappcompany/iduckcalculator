@@ -33,7 +33,7 @@ const intro = tt('Short walkthroughs with worked examples. Each one gives the an
   {
     sections.map((s) => (
       <section class="mt-8 first:mt-0" aria-labelledby={`g-${s.id}`}>
-        <h2 id={`g-${s.id}`} class="text-2xl font-black tracking-tight">{s.emoji} {groupNames[s.id]} <span class="text-base font-bold text-muted">({s.guides.length})</span></h2>
+        <h2 id={`g-${s.id}`} class="text-2xl font-black tracking-tight">{s.emoji} {groupNames[s.id] ?? s.name} <span class="text-base font-bold text-muted">({s.guides.length})</span></h2>
         <ul class="card-grid mt-3">
           {s.guides.map((g) => (
             <li>

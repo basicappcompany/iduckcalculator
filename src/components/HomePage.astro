@@ -1,7 +1,7 @@
 ---
 import AppShell from './AppShell.astro';
 import DuckMark from './DuckMark.astro';
-import { CALCULATORS, calcPath, calcsInGroup, liveGroups, popularCalcs } from '../lib/calc';
+import { calcsFor, calcPath, calcsInGroup, liveGroups, popularCalcs } from '../lib/calc';
 import { GUIDES, guideBySlug, guidePath } from '../lib/guides';
 import { faqLd, organizationLd, websiteLd } from '../lib/seo';
 import { fill, languageOf, localeOf, pageHref, type LangCode } from '../lib/i18n';
@@ -16,8 +16,8 @@ const language = languageOf(lang);
 const { chrome: c, groups: groupNames, home: h } = localeOf(lang);
 const tt = trFor(lang);
 
-const total = CALCULATORS.length;
-const groups = liveGroups();
+const total = calcsFor(lang).length;
+const groups = liveGroups(lang);
 const faqs = h.faqs.map((f) => ({ q: f.q, a: fill(f.a, { total }) }));
 
 // Six guides on the home page; the rest are on the guides page. Guide texts are translated in a later stage.
@@ -92,7 +92,7 @@ const nextLinks = fill(h.nextLinks, { roadmap: link('/roadmap/', h.nextRoadmap),
       {
         groups.map((g) => (
           <button type="button" class="chip" role="switch" aria-checked="false" data-filter={g.id}>
-            {g.emoji} {groupNames[g.id]} ({calcsInGroup(g.id).length})
+            {g.emoji} {groupNames[g.id] ?? g.name} ({calcsInGroup(g.id, lang).length})
           </button>
         ))
       }
@@ -101,9 +101,9 @@ const nextLinks = fill(h.nextLinks, { roadmap: link('/roadmap/', h.nextRoadmap),
       {
         groups.map((g) => (
           <div class="mt-8 first:mt-0" data-card-group data-group={g.id}>
-            <h3 class="text-2xl font-black tracking-tight">{g.emoji} {groupNames[g.id]}</h3>
+            <h3 class="text-2xl font-black tracking-tight">{g.emoji} {groupNames[g.id] ?? g.name}</h3>
             <ul class="card-grid mt-3">
-              {calcsInGroup(g.id).map((calc) => (
+              {calcsInGroup(g.id, lang).map((calc) => (
                 <li data-card data-slug={calc.slug}>
                   <a href={pageHref(lang, calcPath(calc.slug))} class="card card-link h-full p-4">
                     <span class="flex items-center gap-2.5 text-[17px] font-black">

@@ -28,9 +28,9 @@ const locale = localeOf(lang);
 const t = locale.chrome;
 const tt = trFor(lang);
 const isHome = key === '/';
-const groups = liveGroups();
+const groups = liveGroups(lang);
 // The group holding the current page starts open; on any other page the first group does.
-const openGroup = groups.find((g) => calcsInGroup(g.id).some((c) => calcPath(c.slug) === key))?.id ?? groups[0]?.id;
+const openGroup = groups.find((g) => calcsInGroup(g.id, lang).some((c) => calcPath(c.slug) === key))?.id ?? groups[0]?.id;
 const href = (k: string) => pageHref(lang, k);
 const communityName: Record<string, string> = {
   roadmap: t.roadmap,
@@ -163,7 +163,7 @@ const fullTitle = bareTitle.length + BRAND_SUFFIX.length <= 59 ? `${bareTitle}${
                       <span class="nav-chevron" aria-hidden="true">›</span>
                     </button>
                     <ul class="nav-children" id={`group-${i}`} hidden={!open}>
-                      {calcsInGroup(group.id).map((c) => (
+                      {calcsInGroup(group.id, lang).map((c) => (
                         <li data-calc={c.slug}>
                           <a class="nav-item nav-small" href={href(calcPath(c.slug))} aria-current={key === calcPath(c.slug) ? 'page' : undefined}>
                             <span class="nav-icon" aria-hidden="true">{c.emoji}</span>

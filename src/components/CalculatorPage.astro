@@ -7,7 +7,7 @@ import TaxLangNote from './TaxLangNote.astro';
 import { answerFor, topicOf } from '../lib/calc/answers';
 import { referenceFor } from '../lib/calc/reference';
 import { trustOf } from '../lib/calc/sources';
-import { calcBySlug, calcPath, calcsInGroup } from '../lib/calc';
+import { calcBySlug, calcPath, calcsInGroup, groupName } from '../lib/calc';
 import { hubPath } from '../lib/calc/countries';
 import { GUIDES, guidePath } from '../lib/guides';
 import { breadcrumbLd, faqLd, webApplicationLd } from '../lib/seo';
@@ -52,14 +52,14 @@ const jsonLd = [
   ]),
   faqLd(faqs),
 ];
-const moreIn = tt('More in {0}:').replace('{0}', groupNames[def.group]);
+const moreIn = tt('More in {0}:').replace('{0}', groupNames[def.group] ?? groupName(def.group));
 ---
 
 <AppShell title={tt(def.title)} description={tt(def.description)} jsonLd={jsonLd}>
   <p class="eyebrow">
     <a href={href('/')} class="underline decoration-2 underline-offset-2">{chrome.home}</a>
     <span aria-hidden="true"> / </span>
-    {groupNames[def.group]}
+    {groupNames[def.group] ?? groupName(def.group)}
     {def.country && (
       <>
         <span aria-hidden="true"> / </span>
