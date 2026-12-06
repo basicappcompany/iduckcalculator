@@ -2,7 +2,7 @@
 import CommunityLayout from './CommunityLayout.astro';
 import { calcsFor } from '../lib/calc';
 import { LAST_REVIEWED, TRUST, allSources } from '../lib/calc/sources';
-import { GUIDES } from '../lib/guides';
+import { guidesFor } from '../lib/guides';
 import { CONTACT_EMAIL } from '../lib/contact';
 import { articleLd, breadcrumbLd } from '../lib/seo';
 import { fill, languageOf, localeOf, localePath, pageHref, type LangCode } from '../lib/i18n';
@@ -46,7 +46,7 @@ const mistake = fill(tt('Please {tell}, with what you typed and what you expecte
 
   <section class="card p-5">
     <h2 class="text-2xl font-black tracking-tight">{tt('How are the guides and tables checked?')}</h2>
-    <p class="mt-2">{fill(tt('The {n} how-to guides quote many figures. A test recalculates each of them with the calculators themselves and fails if a guide says something the calculator does not. The reference tables under each calculator, such as the EMI on ₹1 lakh or CGPA to percentage, are not typed in: every cell is worked out by the calculator when the site is built.'), { n: GUIDES.length })}</p>
+    <p class="mt-2">{fill(tt('The {n} how-to guides quote many figures. A test recalculates each of them with the calculators themselves and fails if a guide says something the calculator does not. The reference tables under each calculator, such as the EMI on ₹1 lakh or CGPA to percentage, are not typed in: every cell is worked out by the calculator when the site is built.'), { n: guidesFor(lang).length })}</p>
   </section>
 
   <section class="card p-5">

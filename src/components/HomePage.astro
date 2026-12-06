@@ -2,7 +2,7 @@
 import AppShell from './AppShell.astro';
 import DuckMark from './DuckMark.astro';
 import { calcsFor, calcPath, calcsInGroup, liveGroups, popularCalcs } from '../lib/calc';
-import { GUIDES, guideBySlug, guidePath } from '../lib/guides';
+import { guidesFor, guideBySlug, guidePath } from '../lib/guides';
 import { faqLd, organizationLd, websiteLd } from '../lib/seo';
 import { fill, languageOf, localeOf, pageHref, type LangCode } from '../lib/i18n';
 import { trFor } from '../lib/i18n/loader';
@@ -169,7 +169,7 @@ const nextLinks = fill(h.nextLinks, { roadmap: link('/roadmap/', h.nextRoadmap),
         ))
       }
     </ul>
-    <p class="mt-3"><a class="link" href={pageHref(lang, '/guides/')}>{fill(h.allGuides, { n: GUIDES.length })}</a></p>
+    <p class="mt-3"><a class="link" href={pageHref(lang, '/guides/')}>{fill(h.allGuides, { n: guidesFor(lang).length })}</a></p>
   </section>
 
   <section class="mt-14" aria-label={h.faqTitle}>

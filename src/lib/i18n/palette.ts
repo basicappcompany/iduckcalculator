@@ -1,7 +1,7 @@
 /** The list the Ctrl K window searches, in one language. Built at build time into /palette/<lang>.json and fetched when the window first opens. */
 import { calcsFor, calcPath } from '../calc';
 import { COMMUNITY, communityPath } from '../community';
-import { GUIDES, guidePath } from '../guides';
+import { guidesFor, guidePath } from '../guides';
 import { localeOf } from './index';
 import { pageHref } from './pages';
 import { trFor } from './loader';
@@ -25,7 +25,7 @@ export function paletteData(lang: LangCode): PaletteData {
       { to: '/chat/', label: c.helper, icon: '💬', kw: 'chat assistant help which calculator', hint: tt('Page') },
       { to: href('/calculators/'), label: c.all, icon: '🧮', kw: 'browse list everything calculators', hint: tt('Page') },
       { to: href('/guides/'), label: c.guides, icon: '📖', kw: 'learn tutorial help steps how to guides', hint: tt('Guides') },
-      ...GUIDES.map((g) => ({ to: href(guidePath(g.slug)), label: tt(g.title), icon: '📖', kw: `${g.title} ${tt(g.description)}`, hint: tt('Guide') })),
+      ...guidesFor(lang).map((g) => ({ to: href(guidePath(g.slug)), label: tt(g.title), icon: '📖', kw: `${g.title} ${tt(g.description)}`, hint: tt('Guide') })),
       ...COMMUNITY.map((p) => ({
         to: href(communityPath(p.slug)),
         label: community[p.slug] ?? p.name,
