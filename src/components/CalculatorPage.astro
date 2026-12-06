@@ -9,7 +9,7 @@ import { referenceFor } from '../lib/calc/reference';
 import { trustOf } from '../lib/calc/sources';
 import { calcBySlug, calcPath, calcsInGroup, groupName } from '../lib/calc';
 import { hubPath } from '../lib/calc/countries';
-import { GUIDES, guidePath } from '../lib/guides';
+import { guidesFor, guidePath } from '../lib/guides';
 import { breadcrumbLd, faqLd, webApplicationLd } from '../lib/seo';
 import { languageOf, localeOf, localePath, pageHref, type LangCode } from '../lib/i18n';
 import { islandStrings } from '../lib/i18n/island';
@@ -32,7 +32,7 @@ const related = def.related.map((r) => calcBySlug(r)!);
 const mates = calcsInGroup(def.group, lang).filter((c) => c.slug !== slug && !def.related.includes(c.slug) && c.country === def.country).slice(0, 4);
 // Written out one by one so the translation collector finds each name.
 const countryNames = { in: tt('India'), us: tt('United States'), uk: tt('United Kingdom'), ca: tt('Canada'), au: tt('Australia'), de: tt('Germany') };
-const guide = GUIDES.find((g) => g.calcs.includes(slug));
+const guide = guidesFor(lang).find((g) => g.calcs.includes(slug));
 const answer = answerFor(def);
 const topic = topicOf(def);
 const reference = referenceFor(slug);

@@ -89,7 +89,7 @@ function collectNow(): Collected {
       for (const s of def.rules.sources) add(s.name, def.slug);
     }
   }
-  for (const g of GUIDES) {
+  for (const g of GUIDES.filter((x) => !x.englishOnly)) {
     add(g.title, g.slug, 'title');
     add(g.description, g.slug, 'description');
   }

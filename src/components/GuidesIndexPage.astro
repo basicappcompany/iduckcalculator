@@ -1,6 +1,6 @@
 ---
 import CommunityLayout from './CommunityLayout.astro';
-import { GUIDES, guidePath } from '../lib/guides';
+import { guidesFor, guidePath } from '../lib/guides';
 import { CALC_GROUPS, calcBySlug } from '../lib/calc';
 import { breadcrumbLd, collectionLd } from '../lib/seo';
 import { fill, localeOf, localePath, pageHref, type LangCode } from '../lib/i18n';
@@ -14,6 +14,7 @@ const { lang } = Astro.props;
 const tt = trFor(lang);
 const chrome = localeOf(lang).chrome;
 const groupNames = localeOf(lang).groups;
+const GUIDES = guidesFor(lang);
 const href = (key: string) => pageHref(lang, key);
 // A guide sits under the group of the first calculator it links to.
 const sections = CALC_GROUPS.map((g) => ({ ...g, guides: GUIDES.filter((x) => calcBySlug(x.calcs[0]!)?.group === g.id) })).filter((g) => g.guides.length > 0);
