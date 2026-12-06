@@ -49,9 +49,9 @@ const heldBack = !noindex && (!language.indexed || isHeldBack(key));
 const altLangs = langsFor(key).filter((code) => languageOf(code).indexed);
 const alternates = noindex || heldBack || altLangs.length < 2 ? [] : altLangs.map((code) => ({ hreflang: languageOf(code).hreflang, href: new URL(localePath(code, key), Astro.site).href }));
 const alsoTry = fill(t.alsoTry, {
-  pdf: '<a class="link" href="https://iduckpdf.com/" rel="noopener">iDuckPDF</a>',
-  img: '<a class="link" href="https://iduckimg.com/" rel="noopener">iDuckIMG</a>',
-  convert: '<a class="link" href="https://iduckconvert.com/" rel="noopener">iDuckConvert</a>',
+  pdf: '<a class="link" href="https://iduckpdf.com/" rel="noopener nofollow">iDuckPDF</a>',
+  img: '<a class="link" href="https://iduckimg.com/" rel="noopener nofollow">iDuckIMG</a>',
+  convert: '<a class="link" href="https://iduckconvert.com/" rel="noopener nofollow">iDuckConvert</a>',
 });
 // The brand goes after the title only when the whole <title> stays under 60 characters; search results cut longer ones.
 const BRAND_SUFFIX = ' | iDuckCalculator';
@@ -195,13 +195,13 @@ const fullTitle = bareTitle.length + BRAND_SUFFIX.length <= 59 ? `${bareTitle}${
           </ul>
 
           <p class="nav-label">{t.alsoFrom}</p>
-          <a class="nav-item" href="https://iduckpdf.com/" rel="noopener">
+          <a class="nav-item" href="https://iduckpdf.com/" rel="noopener nofollow">
             <span class="nav-icon" aria-hidden="true">📚</span><span class="nav-text">iDuckPDF</span>
           </a>
-          <a class="nav-item" href="https://iduckimg.com/" rel="noopener">
+          <a class="nav-item" href="https://iduckimg.com/" rel="noopener nofollow">
             <span class="nav-icon" aria-hidden="true">🖼️</span><span class="nav-text">iDuckIMG</span>
           </a>
-          <a class="nav-item" href="https://iduckconvert.com/" rel="noopener">
+          <a class="nav-item" href="https://iduckconvert.com/" rel="noopener nofollow">
             <span class="nav-icon" aria-hidden="true">🔄</span><span class="nav-text">iDuckConvert</span>
           </a>
         </div>
