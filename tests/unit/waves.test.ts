@@ -41,3 +41,15 @@ describe('phased release waves', () => {
     expect(waveOfPath('/guides/lumens-lux-and-watts/')).toBe(4);
   });
 });
+
+describe('wave 2 pages have a real scenario, a common mistake and a check', () => {
+  it('say so in "How it works", with the result worked out by the calculator', async () => {
+    const { calcBySlug } = await import('../../src/lib/calc');
+    for (const slug of CALC_WAVES[2]!) {
+      const how = calcBySlug(slug)!.how.join(' ');
+      expect(how, `${slug} scenario`).toMatch(/ With .+, the .+ is /);
+      expect(how, `${slug} mistake`).toContain('A common mistake:');
+      expect(how, `${slug} check`).toContain('Check your answer:');
+    }
+  });
+});
