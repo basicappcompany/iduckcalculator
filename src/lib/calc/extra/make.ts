@@ -58,6 +58,12 @@ export interface Spec {
   /** One line per step; the first line is the headline formula, with no full stop at the end. */
   formula: string[];
   how?: string[];
+  /** A real situation (no numbers for the result: they are worked out by the calculator) and the values to enter. Becomes a paragraph under "How it works". */
+  scenario?: { story: string; values: Values };
+  /** A common mistake to avoid, as one or two sentences. */
+  mistake?: string;
+  /** How to check the answer by eye. */
+  sanity?: string;
   /** Working lines for the "Step by step" box; the default shows the formula, the values and the result. */
   steps?: (v: Values, out: Out[]) => string[];
   /** Shortcut examples: overrides of the default values. */
@@ -163,6 +169,13 @@ export function make(spec: Spec): CalcDef {
     referenceTable = { question: ref.question, note: ref.note, columns: [refField.label, ...show.map((i) => base[i]!.label)], rows: refRows };
   }
 
+  let scenarioText = '';
+  if (spec.scenario) {
+    const sv = { ...defaults, ...spec.scenario.values };
+    const so = run(sv);
+    if (typeof so === 'string') throw new Error(`${spec.slug}: the scenario gives an error: ${so}`);
+    scenarioText = `${spec.scenario.story} With ${inputsText(spec.fields, sv)}, ${outText(so[0]!)}.`;
+  }
   const exampleSteps = stepsFor(defaults, base).join(' ');
   const inputsNeeded = joinAnd(spec.fields.map((f) => lc(split(f.label).name)));
   const faqs: Faq[] = [
@@ -188,9 +201,14 @@ export function make(spec: Spec): CalcDef {
     compute,
     formula: spec.formula,
     example: `${sentence} The working: ${exampleSteps}`,
-    how: spec.how ?? [
-      `${spec.what} Enter your numbers and the result updates as you type, with the working shown step by step.`,
-      `The formula is ${spec.formula[0]}. Use the example buttons to fill in typical values, or change any box to try your own.`,
+    how: [
+      ...(spec.how ?? [
+        `${spec.what} Enter your numbers and the result updates as you type, with the working shown step by step.`,
+        `The formula is ${spec.formula[0]}. Use the example buttons to fill in typical values, or change any box to try your own.`,
+      ]),
+      ...(scenarioText ? [scenarioText] : []),
+      ...(spec.mistake ? [`A common mistake: ${spec.mistake}`] : []),
+      ...(spec.sanity ? [`Check your answer: ${spec.sanity}`] : []),
     ],
     faqs,
     related: spec.related,
