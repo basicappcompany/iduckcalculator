@@ -61,3 +61,6 @@ Nothing found: cloaking, sneaky redirects, hidden text, meta keywords, back-butt
 - Do not bulk-generate pages or rewrite text with AI in bulk to cover more keywords.
 - Do not buy links, run link swaps, or use "SEO" services that promise rankings.
 - Do not change titles or canonicals again every few days: give each change 2 to 4 weeks.
+
+## Update 2026-12-06: phased release (decided by the owner: remove nothing, release in cohorts)
+Built in `src/lib/waves.ts`. Wave 1 is live in the index now (all original pages, the country tax pages, the guides, plus 14 strong extra calculators and 4 guides). Waves 2 to 5 (104 extra calculators and 3 guides) stay live for visitors but are `noindex,follow` and out of the sitemap until released. Suggested order and gates: release wave 2 (electric conversions) two weeks after this change if wave 1 pages are indexed and show impressions; then 3, 4 and 5 at least two weeks apart. Before each release, give the wave's pages the improvements from action item 5 (original examples, reference table, FAQ review) and re-run `pnpm seo:check`.
