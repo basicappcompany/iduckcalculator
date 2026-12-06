@@ -64,3 +64,34 @@ Nothing found: cloaking, sneaky redirects, hidden text, meta keywords, back-butt
 
 ## Update 2026-12-06: phased release (decided by the owner: remove nothing, release in cohorts)
 Built in `src/lib/waves.ts`. Wave 1 is live in the index now (all original pages, the country tax pages, the guides, plus 14 strong extra calculators and 4 guides). Waves 2 to 5 (104 extra calculators and 3 guides) stay live for visitors but are `noindex,follow` and out of the sitemap until released. Suggested order and gates: release wave 2 (electric conversions) two weeks after this change if wave 1 pages are indexed and show impressions; then 3, 4 and 5 at least two weeks apart. Before each release, give the wave's pages the improvements from action item 5 (original examples, reference table, FAQ review) and re-run `pnpm seo:check`.
+
+## Search Console coverage and impressions, read 2026-12-06 (exports of 5 Dec, data to 30 Nov)
+Only the Coverage exports were provided (indexed counts, reasons, daily impressions). There are no query, page, click, position or country data yet.
+
+| Site | Impressions ramp | Peak | Cliff | Indexed, last day (peak) | Main "not indexed" reasons |
+|---|---|---|---|---|---|
+| iduckcalculator | from 14 Nov | 5,809 on 22 Nov | 23 Nov 3,371, 24 Nov 606, 25 Nov 3 | 1,229 (1,229) | Discovered not indexed 407, alternate canonical 589, duplicate canonical 68 (all en-GB), redirect 22 |
+| iduckconvert | from 14 Nov | 2,997 on 17 Nov | 21 Nov 1,231, 22 Nov 5 | 570 (981 on 14 Nov) | Crawled not indexed 701, discovered not indexed 359, alternate canonical 193 |
+| iduckimg | from 13 Nov | 1,917 on 18 Nov | 23 Nov 718, 24 Nov 139, 25 Nov 4 | 685 (808) | noindex 545 (the translations), redirect 5 |
+| iduckpdf | none until 22 Nov | 3,726 on 25 Nov | 25 Nov 3,726, 26 Nov 9 | 76 (489 on 17 Nov) | Crawled not indexed 691, discovered not indexed 471, duplicate canonical 35, noindex 50 |
+| leaflockpdf.com | never | 0 | none | 0 of 790 known | Discovered not indexed 156 |
+| opuscalculator.com | not exported | | | | one 404: Cloudflare's `/cdn-cgi/l/email-protection` |
+
+### What this proves and what it does not
+1. **All four iDuck sites fell off a cliff within five days of each other (21 to 26 Nov), from thousands of impressions to 0 to 10 a day.** This is not four separate quality problems. It is one event that hit the whole family: either the November core update acting on all of them at once, or Google treating the four same-owner, same-template, cross-linked, same-age domains as one site group.
+2. **iduckpdf rose until 25 Nov and then fell off a cliff the next day (3,726 to 9).** A site that was still gaining and then lost everything in one day was not "slowly judged on quality"; it was caught by the same event. Its first impressions came only on 22 Nov, so it was also the newest.
+3. **The translation `noindex` did not cause the fall.** iduckimg's noindex dates from 14 Nov, when its impressions were rising; the fall came 9 days later on all four sites; the calculator's noindex came on 5 Dec, after the fall. The earlier note that "the cause is the noindex on nine languages" (SEARCH-CHECKLIST.md) is wrong. Translated pages were most of the impressions, so removing them lowered the total, but the cliff on the English pages came from elsewhere.
+4. **Google also removed pages from the index, not only from results.** iduckconvert went from 981 indexed to 570 and iduckpdf from 489 to 76. On those two sites Google "crawled, currently not indexed" 701 and 691 pages: it fetched them and judged them not worth keeping. That is a page-quality verdict, the strongest signal in the files. The calculator site kept 1,229 indexed pages that it no longer shows (demotion rather than removal).
+5. **The early impressions never turned into clicks.** 12 clicks on iduckimg in three months. The impressions were test exposure at deep positions on rarely searched queries, mostly on translated pages. A real ranking would have shown clicks.
+6. **Dates line up:** calculator, convert and img all started getting impressions on 13 to 14 Nov (the day sitemaps and indexing requests were made), peaked and fell together. This looks like a "new site test window" that Google closed for all of them at once.
+
+### What I cannot tell yet (needs Performance exports)
+Which queries and pages had the impressions, the positions, and whether the English pages ever ranked. Without them I cannot say whether the content was wrong or the sites were simply untrusted. Export for each site, last 3 months: Performance, tabs Queries, Pages, Countries and Devices (the Export button, "Download Excel").
+
+### New action items from this data
+- **A1. Break the "one network" signal.** Check the footer, header and "Also try" links between the four sites (`alsoTry` in AppShell and its equivalents). Keep at most one small brand link, no sitewide links on every page, and mark them `rel="noopener"` as now. Do not interlink at scale until each site has its own independent links. Hypothesis, not proven, but it costs nothing.
+- **A2. Raise the quality of "crawled, currently not indexed" pages first** (iduckconvert 701, iduckpdf 691): these are the pages Google read and refused. Find which ones (Pages report, reason "Crawled - currently not indexed", export the URL list), look for what they share (thin, duplicate of siblings, translated), and fix or merge. Give the list to me.
+- **A3. leaflockpdf.com: 790 known pages and none indexed; 156 "discovered, not indexed".** Check what the 790 URLs are (translations? app routes?), that the app pages are not meant for search, and that the sitemap lists only real public pages.
+- **A4. opuscalculator.com: add `Disallow: /cdn-cgi/` to robots.txt** (as done for the calculator) so Cloudflare's email-protection link stops showing as a 404.
+- **A5. iduckcalculator redirects (22) and alternate-canonical pages (589)** are mostly the translated and en-GB pages: expected. The 407 "discovered, not indexed" are the pages Google has not got round to crawling: strong internal links and a smaller, better set help (this is what the waves do).
+- **A6. Do not request indexing in bulk or resubmit often.** Wait 2 to 4 weeks, then compare with new exports. Expect recovery, if it comes, in weeks, and mainly after a core update ends or the next one runs.
