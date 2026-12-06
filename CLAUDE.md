@@ -3,7 +3,7 @@
 Free calculators that run in the browser. https://iduckcalculator.com. Part of the iDuck family by Basic App Company (iduckpdf.com, iduckimg.com, iduckconvert.com). Repo `basicappcompany/iduckcalculator` (PUBLIC; the owner decided to keep it public). It was recreated on 2026-11-23 with a cleaned history (see Gotchas): pull request numbers restart at #1, and the old repository is `basicappcompany/iduckcalculator-old` (private; the owner deletes it once the site is served from the new one).
 
 ## Stack and commands
-Astro 7.4.13 (static output), Preact 11.2.0 islands, Tailwind 4.3.5, TypeScript 6.0.3 (7 is not supported by `astro check`; Dependabot ignores it), Vitest 5.1.1, Playwright 1.65.1, pnpm 12.14.0, Node 22.23.4 (`.node-version`). All versions are exact pins in `package.json`.
+Astro 7.4.14 (static output), Preact 11.2.0 islands, Tailwind 4.3.5, TypeScript 6.0.3 (7 is not supported by `astro check`; Dependabot ignores it), Vitest 5.1.2, Playwright 1.65.2, pnpm 12.14.0, Node 22.23.4 (`.node-version`). All versions are exact pins in `package.json`.
 
 - `pnpm dev` | `pnpm build` (output `dist/`) | `pnpm preview`
 - `pnpm verify` = `astro check` + `eslint` + `vitest run`. Run it before every commit.
