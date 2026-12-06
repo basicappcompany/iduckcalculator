@@ -5,6 +5,7 @@
 // the indexable pages, each with a lastmod date.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { isHeldBack } from '../src/lib/waves.ts';
 
 const DIST = 'dist';
 const SITE = 'https://iduckcalculator.com';
@@ -66,8 +67,11 @@ for (const p of pages) {
   p.noindex = p.robots === 'noindex' || p.robots === HELD_BACK;
   if (NOINDEX_PAGES.has(p.rel) && !p.noindex) add(p.rel, 'must be noindex');
   // A page of a language that is not indexed yet must say noindex,follow (pages that are noindex anyway, such as the 404 page, may say noindex).
+  // A page of a wave that is not released yet (src/lib/waves.ts) must say noindex,follow too, and may not be in the sitemap.
+  const waitingWave = INDEXED.has(langOfPath(p.rel)) && isHeldBack(p.rel);
+  if (waitingWave && p.robots !== HELD_BACK) add(p.rel, `its release wave is not released yet, robots meta is "${p.robots}", expected "${HELD_BACK}"`);
   if (!INDEXED.has(langOfPath(p.rel)) && p.robots !== HELD_BACK && p.robots !== 'noindex') add(p.rel, `language is not indexed, robots meta is "${p.robots}", expected "${HELD_BACK}"`);
-  if (INDEXED.has(langOfPath(p.rel)) && p.robots === HELD_BACK) add(p.rel, 'is noindex,follow but its language is indexed');
+  if (INDEXED.has(langOfPath(p.rel)) && p.robots === HELD_BACK && !waitingWave) add(p.rel, 'is noindex,follow but its language is indexed');
   if (!p.noindex) {
     if (p.robots !== ROBOTS) add(p.rel, `robots meta is "${p.robots}", expected "${ROBOTS}"`);
     if (p.canonical !== `${SITE}${p.rel}`) add(p.rel, `canonical is "${p.canonical}"`);
